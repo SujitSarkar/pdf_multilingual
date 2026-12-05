@@ -37,12 +37,14 @@ import 'hangul.dart';
 import 'hebrew.dart';
 import 'shaper.dart';
 import 'thai.dart';
+import 'use.dart';
 
 export 'default.dart';
 export 'hangul.dart' show hangulShaper;
 export 'hebrew.dart' show hebrewShaper;
 export 'syllabic.dart';
 export 'thai.dart' show thaiShaper;
+export 'use.dart' show universalShapingEngine;
 export 'vowel_constraints.dart';
 
 /// Arabic and Syriac (not ported yet).
@@ -60,8 +62,8 @@ const Shaper myanmarShaper = myanmarPlaceholder;
 /// Myanmar Zawgyi (`Qaag`); HarfBuzz's own shaper is placeholder-like.
 const Shaper myanmarZawgyiShaper = myanmarZawgyiPlaceholder;
 
-/// Universal Shaping Engine (not ported yet).
-const Shaper useShaper = usePlaceholder;
+/// Universal Shaping Engine.
+const Shaper useShaper = universalShapingEngine;
 
 final Set<int> _useScripts = {
   for (final s in ('Tibt Mong Sinh Buhd Hano Tglg Tagb Limb Tale Bugi Khar '
