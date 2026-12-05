@@ -1,0 +1,12 @@
+# HarfBuzz in-house shaping tests that are known to fail with this port.
+# One `file.tests:line` per line; `#` starts a comment.
+
+# HarfBust.ttf has a malformed GSUB (overlapping, out-of-range LigatureSet
+# offsets). HarfBuzz's whole-table sanitizer neuters offsets and then
+# rejects the entire GSUB on its "toe-stepping" re-check; this port
+# validates subtables lazily and still applies the in-range ligature.
+harfbust.tests:4
+
+# kern table format 1 (AAT state-machine kerning) is not implemented;
+# such subtables are skipped.
+kern-format1.tests:1

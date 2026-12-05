@@ -1,0 +1,198 @@
+# Corpus: Latin (en and other European languages); ligatures, kerning,
+# combining diacritic stacks.
+# font: NotoSans-Regular.ttf
+# script: latn
+# language: en
+# direction: ltr
+
+# --- Base letter x combining marks
+# @begin generated latin.combining
+à
+á
+â
+ã
+ä
+å
+ǎ
+ạ
+a̧
+ą
+ấ
+ậ
+ǟ
+ả̛
+è
+é
+ê
+ẽ
+ë
+e̊
+ě
+ẹ
+ȩ
+ę
+ế
+ệ
+ë̄
+ẻ̛
+ì
+í
+î
+ĩ
+ï
+i̊
+ǐ
+ị
+i̧
+į
+î́
+ị̂
+ï̄
+ỉ̛
+ǹ
+ń
+n̂
+ñ
+n̈
+n̊
+ň
+ṇ
+ņ
+n̨
+n̂́
+ṇ̂
+n̈̄
+n̛̉
+ò
+ó
+ô
+õ
+ö
+o̊
+ǒ
+ọ
+o̧
+ǫ
+ố
+ộ
+ȫ
+ở
+ù
+ú
+û
+ũ
+ü
+ů
+ǔ
+ụ
+u̧
+ų
+û́
+ụ̂
+ǖ
+ử
+À
+Á
+Â
+Ã
+Ä
+Å
+Ǎ
+Ạ
+A̧
+Ą
+Ấ
+Ậ
+Ǟ
+Ả̛
+Ò
+Ó
+Ô
+Õ
+Ö
+O̊
+Ǒ
+Ọ
+O̧
+Ǫ
+Ố
+Ộ
+Ȫ
+Ở
+ỳ
+ý
+ŷ
+ỹ
+ÿ
+ẙ
+y̌
+ỵ
+y̧
+y̨
+ŷ́
+ỵ̂
+ÿ̄
+ỷ̛
+i̇
+ı́
+ǰ
+ģ
+Ǻ
+a̵
+a̸
+o̶
+a͜b
+a͡b
+e⃝
+A⃣
+# @end generated latin.combining
+
+# --- Ligatures
+office
+fluffy
+affirm
+baffle
+waffle
+difficult
+flight
+fjord
+ff fi fl ffi ffl
+efficient shuffle
+Fifth floor
+ﬁ ﬂ ﬀ ﬃ ﬄ
+# --- Kerning pairs
+AVATAR
+AV AW AY AT Av Aw Ay
+LT LV LW LY Ly
+PA P. P,
+TA Ta Te To Tr Tu Ty T. T,
+To Tokyo
+VA Va Ve Vo V.
+WA Wa We Wo W.
+YA Ya Ye Yo Y.
+FA Fa F. F,
+r. r, y. y, f)
+"A" 'T' «A» „Y“
+WAVE
+Yes
+LYNX
+# --- Natural text
+The quick brown fox jumps over the lazy dog.
+Invoice No. 1234 dated 05/12/2026: total $1,234.56 (incl. 5% VAT).
+Pack my box with five dozen liquor jugs!
+Größenwahn, Straße, Übermäßig, Äpfel und Öl.
+Le cœur a ses raisons que la raison ne connaît point.
+Ça va? Où êtes-vous? Noël, naïve, façade.
+El niño comió jalapeños en Año Nuevo; ¿qué tal? ¡Olé!
+Zażółć gęślą jaźń.
+Příliš žluťoučký kůň úpěl ďábelské ódy.
+Pijamalı hasta yağız şoföre çabucak güvendi.
+Þjóðfélagið, Ægir, Íslendingar.
+Țară, școală, București.
+Ąžuolas, ėjo, šūvis.
+Kæmi ný öxi hér, ykist þjófum nú bæði víl og ádrepa.
+Æble, øl, år.
+IPA: ˈfəʊnəˌtɪks, ʃ ʒ θ ð ŋ ɲ ɾ ʔ
+Ångström, Øresund, Đorđe, Łódź
+© ® ™ € £ ¥ § ¶ † ‡ • … – — ‰ ′ ″
+½ ¼ ¾ x² H₂O 10⁻³

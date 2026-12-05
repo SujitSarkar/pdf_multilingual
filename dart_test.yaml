@@ -1,0 +1,17 @@
+# Test configuration for pdf_multilingual.
+tags:
+  # Long-running tests (large documents, full corpora). Run by default locally;
+  # excluded from the coverage job only.
+  slow:
+    timeout: 10x
+  # Unicode / HarfBuzz conformance suites (need ~/.cache/pdf_multilingual data).
+  conformance:
+    timeout: 10x
+  # Mutation fuzzing; skipped unless --run-skipped (nightly CI).
+  fuzz:
+    skip: 'Fuzzing runs nightly: dart test --tags fuzz --run-skipped'
+    timeout: 30x
+  # Tests that also run in the browser (dart test -p chrome test/web).
+  web:
+
+timeout: 2m

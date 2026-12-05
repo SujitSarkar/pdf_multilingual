@@ -1,0 +1,30 @@
+# Corpus: Armenian (hy); alphabet, ligatures and punctuation.
+# font: NotoSansArmenian-Regular.ttf
+# script: armn
+# language: hy
+# direction: ltr
+
+# @begin generated armenian.alphabet
+ԱԲԳԴԵԶԷԸԹԺԻԼԽԾԿՀՁՂՃ
+ՄՅՆՇՈՉՊՋՌՍՎՏՐՑՒՓՔՕՖ
+աբգդեզէըթժիլխծկհձղճ
+մյնշոչպջռսվտրցւփքօֆև
+ﬓﬔﬕﬖﬗ
+մն
+մե
+մի
+վն
+մխ
+եւ
+՛՜՝՞։֊֏
+# @end generated armenian.alphabet
+
+Հայաստան
+Երևան
+Բարև ձեզ
+Շնորհակալություն
+Հայերեն լեզու
+Մեսրոպ Մաշտոց
+մնալ մեկ մինչ վնաս մխիթար
+Բոլոր մարդիկ ծնվում են ազատ ու հավասար իրենց արժանապատվությամբ ու իրավունքներով։
+Ինչպե՞ս ես։ Լա՛վ եմ, շնորհակալություն։
