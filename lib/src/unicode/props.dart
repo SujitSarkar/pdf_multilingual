@@ -212,3 +212,27 @@ int? compose(int a, int b) {
   }
   return null;
 }
+
+// ---------------------------------------------------------------------------
+// Arabic presentation forms.
+
+final Map<int, List<int>> _apf = () {
+  final list = decodePackedInts(arabicPresentationForms);
+  final map = <int, List<int>>{};
+  var i = 0;
+  while (i < list.length) {
+    final cp = list[i];
+    final n = list[i + 1];
+    map[cp] = List<int>.unmodifiable(list.sublist(i + 2, i + 2 + n));
+    i += 2 + n;
+  }
+  return map;
+}();
+
+/// Whether [cp] is in an Arabic Presentation Forms block.
+bool isArabicPresentationForm(int cp) =>
+    (cp >= 0xFB50 && cp <= 0xFDFF) || (cp >= 0xFE70 && cp <= 0xFEFF);
+
+/// Base letters for an Arabic presentation form (compatibility
+/// decomposition), or null if [cp] is not one.
+List<int>? arabicPresentationFormBase(int cp) => _apf[cp];

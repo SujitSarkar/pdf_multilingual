@@ -266,6 +266,24 @@ void main(List<String> args) {
   _emitIntList(out, 'canonicalCompositions', [for (final t in compTriples) ...t],
       'Flat (first, second, composite) triples sorted by (first, second).');
 
+  // Arabic presentation forms -> base letters (compatibility decompositions
+  // tagged <initial>/<medial>/<final>/<isolated>, plus ligature forms),
+  // used to undo pdf's RTL pre-shaping. Flat list: cp, n, n values.
+  final apf = <int>[];
+  for (final raw in File('$_ucd/UnicodeData.txt').readAsLinesSync()) {
+    final f = raw.split(';');
+    final cp = int.parse(f[0], radix: 16);
+    final inBlock = (cp >= 0xFB50 && cp <= 0xFDFF) || (cp >= 0xFE70 && cp <= 0xFEFF);
+    if (!inBlock || !f[5].startsWith('<')) continue;
+    final tag = f[5].substring(1, f[5].indexOf('>'));
+    if (!const {'initial', 'medial', 'final', 'isolated'}.contains(tag)) continue;
+    final parts = f[5].substring(f[5].indexOf('>') + 1).trim().split(' ')
+        .map((x) => int.parse(x, radix: 16)).toList();
+    apf..add(cp)..add(parts.length)..addAll(parts);
+  }
+  _emitIntList(out, 'arabicPresentationForms', apf,
+      'Arabic presentation form decompositions: flat (cp, n, n code points).');
+
   final target = File('lib/src/unicode/tables.g.dart');
   target.parent.createSync(recursive: true);
   target.writeAsStringSync(out.toString());
