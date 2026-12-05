@@ -1,0 +1,10 @@
+.dart_tool/
+.packages
+build/
+pubspec.lock
+.fvm/flutter_sdk
+coverage/
+*.iml
+.idea/
+.DS_Store
+test/out/

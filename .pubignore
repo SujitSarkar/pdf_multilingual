@@ -1,0 +1,13 @@
+.dart_tool/
+.github/
+.fvm/
+build/
+coverage/
+test/
+tool/
+example/build/
+example/.dart_tool/
+PLAN.md
+*.ttf
+*.otf
+*.ttc
