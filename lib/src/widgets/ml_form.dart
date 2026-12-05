@@ -66,6 +66,8 @@ class MlTextField extends pw.StatelessWidget with pw.AnnotationAppearance {
   pw.Widget build(pw.Context context) =>
       child ?? pw.SizedBox(width: width, height: height);
 
+  /// Paints the child and adds the text field, with a shaped appearance
+  /// stream, to the page.
   @override
   void paint(pw.Context context) {
     super.paint(context);

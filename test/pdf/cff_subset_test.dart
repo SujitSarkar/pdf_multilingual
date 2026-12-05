@@ -48,11 +48,29 @@ Future<(double, double, String)> renderBlocks(String font) async {
   final sf = loadSfnt(font);
   final sh = FakeShaper(sf);
   final f = ShapedPdfFont(doc, sf, shaper: sh.call, coverage: sh.covers);
-  f.drawShapedRun(page.getGraphics(), sh('BBBB'), 'BBBB',
-      fontSize: 100, x: 10, y: 10);
+  f.drawShapedRun(
+    page.getGraphics(),
+    sh('BBBB'),
+    'BBBB',
+    fontSize: 100,
+    x: 10,
+    y: 10,
+  );
   final path = await savePdf(doc, '${font}_blocks.pdf');
-  final mu = runTool('mutool', ['draw', '-q', '-o', '/dev/null', '-F', 'png', path]);
-  return (inkRatio(path, dpi: 36), mutoolInkRatio(path, dpi: 36), '${mu.stderr}');
+  final mu = runTool('mutool', [
+    'draw',
+    '-q',
+    '-o',
+    '/dev/null',
+    '-F',
+    'png',
+    path,
+  ]);
+  return (
+    inkRatio(path, dpi: 36),
+    mutoolInkRatio(path, dpi: 36),
+    '${mu.stderr}',
+  );
 }
 
 void main() {
@@ -138,8 +156,14 @@ void main() {
         final sf = loadSfnt(font);
         final sh = FakeShaper(sf);
         final f = ShapedPdfFont(doc, sf, shaper: sh.call, coverage: sh.covers);
-        f.drawShapedRun(page.getGraphics(), sh('ABEF HO'), 'ABEF HO',
-            fontSize: 30, x: 10, y: 30);
+        f.drawShapedRun(
+          page.getGraphics(),
+          sh('ABEF HO'),
+          'ABEF HO',
+          fontSize: 30,
+          x: 10,
+          y: 30,
+        );
         final path = await savePdf(doc, '${font}_text.pdf');
         expect(qpdfCheck(path).$1, isTrue, reason: qpdfCheck(path).$2);
         final fonts = pdffonts(path);

@@ -45,16 +45,20 @@ final class Shaper {
   final void Function(ShapePlanner planner)? collectFeatures;
   final void Function(ShapePlanner planner)? overrideFeatures;
   final Object? Function(ShapePlan plan)? dataCreate;
-  final void Function(ShapePlan plan, Buffer buffer, FontInstance font)? preprocessText;
-  final void Function(ShapePlan plan, Buffer buffer, FontInstance font)? postprocessGlyphs;
+  final void Function(ShapePlan plan, Buffer buffer, FontInstance font)?
+  preprocessText;
+  final void Function(ShapePlan plan, Buffer buffer, FontInstance font)?
+  postprocessGlyphs;
 
   /// Returns `(a, b)` or null if [ab] does not decompose.
   final (int, int)? Function(NormalizeContext c, int ab)? decompose;
 
   /// Returns the composition or null.
   final int? Function(NormalizeContext c, int a, int b)? compose;
-  final void Function(ShapePlan plan, Buffer buffer, FontInstance font)? setupMasks;
-  final void Function(ShapePlan plan, Buffer buffer, int start, int end)? reorderMarks;
+  final void Function(ShapePlan plan, Buffer buffer, FontInstance font)?
+  setupMasks;
+  final void Function(ShapePlan plan, Buffer buffer, int start, int end)?
+  reorderMarks;
   final int gposTag;
   final NormalizationMode normalizationPreference;
   final ZeroWidthMarks zeroWidthMarks;

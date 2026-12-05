@@ -7,7 +7,10 @@ import 'font.dart';
 import 'layout_common.dart';
 import 'reader.dart';
 
-const int _phantomLeft = 0, _phantomRight = 1, _phantomTop = 2, _phantomBottom = 3;
+const int _phantomLeft = 0,
+    _phantomRight = 1,
+    _phantomTop = 2,
+    _phantomBottom = 3;
 const int _phantomCount = 4;
 const int _maxNestingLevel = 64;
 const int _maxGraphEdgeCount = 16384;
@@ -18,9 +21,15 @@ const int _flagXShort = 0x02, _flagYShort = 0x04, _flagRepeat = 0x08;
 const int _flagXSame = 0x10, _flagYSame = 0x20, _flagCubic = 0x80;
 
 // Composite glyph flags.
-const int _argsAreWords = 0x0001, _argsAreXyValues = 0x0002, _haveScale = 0x0008;
-const int _moreComponents = 0x0020, _haveXyScale = 0x0040, _haveTwoByTwo = 0x0080;
-const int _useMyMetrics = 0x0200, _scaledOffset = 0x0800, _unscaledOffset = 0x1000;
+const int _argsAreWords = 0x0001,
+    _argsAreXyValues = 0x0002,
+    _haveScale = 0x0008;
+const int _moreComponents = 0x0020,
+    _haveXyScale = 0x0040,
+    _haveTwoByTwo = 0x0080;
+const int _useMyMetrics = 0x0200,
+    _scaledOffset = 0x0800,
+    _unscaledOffset = 0x1000;
 
 /// A growable vector of `contour_point_t` (float32 coordinates).
 final class _Points {
@@ -65,7 +74,12 @@ final class _Points {
 
   void copyFrom(_Points src, int from, int count) {
     for (var i = 0; i < count; i++) {
-      push(src.x[from + i], src.y[from + i], src.flag[from + i], src.end[from + i] != 0);
+      push(
+        src.x[from + i],
+        src.y[from + i],
+        src.flag[from + i],
+        src.end[from + i] != 0,
+      );
     }
   }
 }
@@ -102,8 +116,15 @@ final class _Decycler {
 
 /// `gvar` accelerator.
 final class _Gvar {
-  _Gvar(this.r, this.axisCount, this.sharedTuples, this.sharedTupleCount, this.longOffsets,
-      this.dataOffset, this.glyphCount);
+  _Gvar(
+    this.r,
+    this.axisCount,
+    this.sharedTuples,
+    this.sharedTupleCount,
+    this.longOffsets,
+    this.dataOffset,
+    this.glyphCount,
+  );
 
   static _Gvar? parse(FontReader? r, int numGlyphs) {
     if (r == null) return null;
@@ -114,10 +135,21 @@ final class _Gvar {
       final sharedOff = r.u32(8);
       final flags = r.u16(14);
       final dataOff = r.u32(16);
-      if (sharedOff != 0 && !r.inRange(sharedOff, axisCount * sharedCount * 2)) return null;
+      if (sharedOff != 0 &&
+          !r.inRange(sharedOff, axisCount * sharedCount * 2)) {
+        return null;
+      }
       final long = (flags & 1) != 0;
       if (!r.inRange(20, (numGlyphs + 1) * (long ? 4 : 2))) return null;
-      return _Gvar(r, axisCount, sharedOff, sharedCount, long, dataOff, numGlyphs);
+      return _Gvar(
+        r,
+        axisCount,
+        sharedOff,
+        sharedCount,
+        long,
+        dataOff,
+        numGlyphs,
+      );
     } on FontFormatException {
       return null;
     }
@@ -185,10 +217,14 @@ final class _Gvar {
       if (hasInterm) {
         final start = _f2(r, startAt + 2 * i);
         final end = _f2(r, endAt + 2 * i);
-        if (start > peak || peak > end || (start < 0 && end > 0 && peak != 0)) continue;
+        if (start > peak || peak > end || (start < 0 && end > 0 && peak != 0)) {
+          continue;
+        }
         if (v < start || v > end) return 0;
         if (v < peak) {
-          if (peak != start) scalar = f32(scalar * f32((v - start) / (peak - start)));
+          if (peak != start) {
+            scalar = f32(scalar * f32((v - start) / (peak - start)));
+          }
         } else {
           if (peak != end) scalar = f32(scalar * f32((end - v) / (end - peak)));
         }
@@ -238,7 +274,13 @@ final class _Gvar {
 
   /// `TupleValues::decompile` into [values] (length [count], from [start]);
   /// returns the new position or -1.
-  int _decompileDeltas(int p, int end, Float64List values, int count, int start) {
+  int _decompileDeltas(
+    int p,
+    int end,
+    Float64List values,
+    int count,
+    int start,
+  ) {
     var i = 0;
     while (i < count) {
       if (p >= end) return -1;
@@ -280,7 +322,15 @@ final class _Gvar {
 
   /// `decompile_deltas_add_to_points`; returns the new position or -1.
   int _addDeltasToPoints(
-      int p, int end, _Points pts, int base, int count, double scalar, int start, bool isX) {
+    int p,
+    int end,
+    _Points pts,
+    int base,
+    int count,
+    double scalar,
+    int start,
+    bool isX,
+  ) {
     var i = 0;
     final arr = isX ? pts.x : pts.y;
     while (i < count) {
@@ -348,7 +398,13 @@ final class _Gvar {
 
   static int _next(int i, int start, int end) => i >= end ? start : i + 1;
 
-  static double _infer(Float64List pts, Float64List deltas, int target, int prev, int next) {
+  static double _infer(
+    Float64List pts,
+    Float64List deltas,
+    int target,
+    int prev,
+    int next,
+  ) {
     final t = pts[target], p = pts[prev], n = pts[next];
     final pd = deltas[prev], nd = deltas[next];
     if (p == n) return pd == nd ? pd : 0;
@@ -360,7 +416,13 @@ final class _Gvar {
   }
 
   /// `apply_deltas_to_points` for points `[base, base + count)` of [pts].
-  bool apply(int glyph, List<int> coords, _Points pts, int base, bool phantomOnly) {
+  bool apply(
+    int glyph,
+    List<int> coords,
+    _Points pts,
+    int base,
+    bool phantomOnly,
+  ) {
     if (glyph >= glyphCount) return true;
     try {
       return _apply(glyph, coords, pts, base, phantomOnly);
@@ -369,7 +431,13 @@ final class _Gvar {
     }
   }
 
-  bool _apply(int glyph, List<int> coords, _Points pts, int base, bool phantomOnly) {
+  bool _apply(
+    int glyph,
+    List<int> coords,
+    _Points pts,
+    int base,
+    bool phantomOnly,
+  ) {
     final range = _glyphData(glyph);
     if (range == null) return true;
     final (vs, ve) = range;
@@ -388,10 +456,12 @@ final class _Gvar {
     final n2 = axisCount * 2;
     int tupleSize(int h) {
       final ti = r.u16(h + 2);
-      return 4 + (((ti & 0x8000) != 0 ? 1 : 0) + ((ti & 0x4000) != 0 ? 2 : 0)) * n2;
+      return 4 +
+          (((ti & 0x8000) != 0 ? 1 : 0) + ((ti & 0x4000) != 0 ? 2 : 0)) * n2;
     }
 
-    bool valid(int h) => tuplesLeft > 0 && h + 4 <= ve && h + tupleSize(h) <= ve;
+    bool valid(int h) =>
+        tuplesLeft > 0 && h + 4 <= ve && h + tupleSize(h) <= ve;
     if (!valid(header)) return true;
 
     final count = pts.length - base;
@@ -429,7 +499,9 @@ final class _Gvar {
             }
             final next = h + tupleSize(h);
             left--;
-            if (!(left > 0 && next + 4 <= ve && next + tupleSize(next) <= ve)) break;
+            if (!(left > 0 && next + 4 <= ve && next + tupleSize(next) <= ve)) {
+              break;
+            }
             h = next;
           }
           privateChecked = true;
@@ -449,11 +521,31 @@ final class _Gvar {
         final indices = hasPrivate ? _privateIndices : shared;
         final applyToAll = indices.isEmpty;
         final numDeltas = applyToAll ? count : indices.length;
-        final startDeltas = applyToAll && phantomOnly && numDeltas >= 4 ? numDeltas - 4 : 0;
+        final startDeltas = applyToAll && phantomOnly && numDeltas >= 4
+            ? numDeltas - 4
+            : 0;
         if (applyToAll && !anyPrivatePoints) {
-          p = _addDeltasToPoints(p, end, pts, base, count, scalar, startDeltas, true);
+          p = _addDeltasToPoints(
+            p,
+            end,
+            pts,
+            base,
+            count,
+            scalar,
+            startDeltas,
+            true,
+          );
           if (p < 0) return false;
-          p = _addDeltasToPoints(p, end, pts, base, count, scalar, startDeltas, false);
+          p = _addDeltasToPoints(
+            p,
+            end,
+            pts,
+            base,
+            count,
+            scalar,
+            startDeltas,
+            false,
+          );
           if (p < 0) return false;
         } else {
           _ensureDeltas(numDeltas);
@@ -489,8 +581,12 @@ final class _Gvar {
               if (pt >= count) continue;
               if (phantomOnly && pt < count - 4) continue;
               df[pt] = 1;
-              dx[pt] = f32(dx[pt] + (scalar != 1 ? f32(xd[i] * scalar) : xd[i]));
-              dy[pt] = f32(dy[pt] + (scalar != 1 ? f32(yd[i] * scalar) : yd[i]));
+              dx[pt] = f32(
+                dx[pt] + (scalar != 1 ? f32(xd[i] * scalar) : xd[i]),
+              );
+              dy[pt] = f32(
+                dy[pt] + (scalar != 1 ? f32(yd[i] * scalar) : yd[i]),
+              );
             }
           }
           if (!applyToAll && !phantomOnly) _inferDeltas(pts, base, count);
@@ -562,8 +658,8 @@ final class _Gvar {
 /// `gvar`, for variable advances, origins and extents (phantom points).
 final class Glyf {
   Glyf(this._glyf, this._loca, this._locFormat, int numGlyphs, FontReader? gvar)
-      : _numGlyphs = _computeNumGlyphs(_loca, _locFormat, numGlyphs),
-        _gvar = _Gvar.parse(gvar, numGlyphs);
+    : _numGlyphs = _computeNumGlyphs(_loca, _locFormat, numGlyphs),
+      _gvar = _Gvar.parse(gvar, numGlyphs);
 
   static int _computeNumGlyphs(FontReader loca, int fmt, int numGlyphs) {
     final entries = fmt == 0 ? loca.length ~/ 2 : loca.length ~/ 4;
@@ -616,9 +712,12 @@ final class Glyf {
       final xMax = _glyf.i16(o + 6);
       final yMax = _glyf.i16(o + 8);
       final lsb = font.leadingBearingWithoutVar(gid, false);
-      return GlyphExtents(lsb, yMin > yMax ? yMin : yMax,
-          (xMin > xMax ? xMin : xMax) - (xMin < xMax ? xMin : xMax),
-          (yMin < yMax ? yMin : yMax) - (yMin > yMax ? yMin : yMax));
+      return GlyphExtents(
+        lsb,
+        yMin > yMax ? yMin : yMax,
+        (xMin > xMax ? xMin : xMax) - (xMin < xMax ? xMin : xMax),
+        (yMin < yMax ? yMin : yMax) - (yMin > yMax ? yMin : yMax),
+      );
     } on FontFormatException {
       return null;
     }
@@ -627,7 +726,11 @@ final class Glyf {
   /// Float bounds (minX, minY, maxX, maxY) of the outline at nonzero
   /// [coords] (`get_extents_at` with `points_aggregator_t`); all zeros when
   /// empty; null on failure.
-  (double, double, double, double)? boundsWithVar(int gid, List<int> coords, OtFont font) {
+  (double, double, double, double)? boundsWithVar(
+    int gid,
+    List<int> coords,
+    OtFont font,
+  ) {
     if (gid >= _numGlyphs) return null;
     if (!_loadPoints(gid, false, coords, font)) return null;
     final all = _all;
@@ -665,7 +768,9 @@ final class Glyf {
   double vOriginWithVar(int gid, List<int> coords, OtFont font) {
     if (gid >= _numGlyphs) return 0;
     final nonzero = coords.any((c) => c != 0) ? coords : const <int>[];
-    if (!_loadPoints(gid, true, nonzero, font)) return font.unitsPerEm.toDouble();
+    if (!_loadPoints(gid, true, nonzero, font)) {
+      return font.unitsPerEm.toDouble();
+    }
     return _all.y[_all.length - _phantomCount + _phantomTop];
   }
 
@@ -683,7 +788,13 @@ final class Glyf {
   }
 
   /// `Glyph::get_points` (shift_points_hori and use_my_metrics true).
-  bool _getPoints(int gid, bool phantomOnly, List<int> coords, OtFont font, int depth) {
+  bool _getPoints(
+    int gid,
+    bool phantomOnly,
+    List<int> coords,
+    OtFont font,
+    int depth,
+  ) {
     if (depth > _maxNestingLevel) return false;
     if (_edgeCount > _maxGraphEdgeCount) return false;
     _edgeCount++;
@@ -755,7 +866,8 @@ final class Glyf {
             final flags = g.u16(q);
             final size = _componentSize(flags);
             if (q + size > end) break;
-            if ((flags & _useMyMetrics) != 0 && _decycler.visit(node, g.u16(q + 2))) {
+            if ((flags & _useMyMetrics) != 0 &&
+                _decycler.visit(node, g.u16(q + 2))) {
               metricsItem = q;
             }
             if ((flags & _moreComponents) == 0) break;
@@ -776,7 +888,9 @@ final class Glyf {
             q += size;
             continue;
           }
-          final copyMetrics = (flags & _useMyMetrics) != 0 && (!phantomOnly || q == metricsItem);
+          final copyMetrics =
+              (flags & _useMyMetrics) != 0 &&
+              (!phantomOnly || q == metricsItem);
           if (phantomOnly && !copyMetrics) {
             compIndex++;
             if (!more) break;
@@ -797,8 +911,15 @@ final class Glyf {
             }
           }
           if (!phantomOnly) {
-            _transformComponent(q, flags, all, oldCount, compLen,
-                points.x[oldLength + compIndex], points.y[oldLength + compIndex]);
+            _transformComponent(
+              q,
+              flags,
+              all,
+              oldCount,
+              compLen,
+              points.x[oldLength + compIndex],
+              points.y[oldLength + compIndex],
+            );
           }
           if ((flags & _argsAreXyValues) == 0 && !phantomOnly) {
             final ap = q + 4;
@@ -839,7 +960,9 @@ final class Glyf {
     }
 
     if (depth == 0 && shift != 0) {
-      final from = phantomOnly && all.length >= _phantomCount ? all.length - _phantomCount : 0;
+      final from = phantomOnly && all.length >= _phantomCount
+          ? all.length - _phantomCount
+          : 0;
       for (var i = from; i < all.length; i++) {
         all.x[i] = f32(all.x[i] - shift);
       }
@@ -876,7 +999,14 @@ final class Glyf {
 
   /// `CompositeGlyphRecord::transform_points`.
   void _transformComponent(
-      int p, int flags, _Points pts, int from, int count, double tx, double ty) {
+    int p,
+    int flags,
+    _Points pts,
+    int from,
+    int count,
+    double tx,
+    double ty,
+  ) {
     final g = _glyf;
     var m0 = 1.0, m1 = 0.0, m2 = 0.0, m3 = 1.0;
     final s = p + 4 + ((flags & _argsAreWords) != 0 ? 4 : 2);
@@ -902,7 +1032,14 @@ final class Glyf {
   }
 
   static void _transform(
-      _Points pts, int from, int count, double m0, double m1, double m2, double m3) {
+    _Points pts,
+    int from,
+    int count,
+    double m0,
+    double m1,
+    double m2,
+    double m3,
+  ) {
     if (m0 == 1 && m1 == 0 && m2 == 0 && m3 == 1) return;
     for (var i = from; i < from + count; i++) {
       final x = pts.x[i], y = pts.y[i];
@@ -911,7 +1048,13 @@ final class Glyf {
     }
   }
 
-  static void _translate(_Points pts, int from, int count, double tx, double ty) {
+  static void _translate(
+    _Points pts,
+    int from,
+    int count,
+    double tx,
+    double ty,
+  ) {
     if (tx != 0) {
       for (var i = from; i < from + count; i++) {
         pts.x[i] = f32(pts.x[i] + tx);

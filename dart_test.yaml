@@ -11,7 +11,7 @@ tags:
   fuzz:
     skip: 'Fuzzing runs nightly: dart test --tags fuzz --run-skipped'
     timeout: 30x
-  # Tests that also run in the browser (dart test -p chrome --tags web).
+  # Tests that also run in the browser (dart test -p chrome test/web).
   web:
 
 timeout: 2m

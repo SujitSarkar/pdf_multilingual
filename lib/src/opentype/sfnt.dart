@@ -41,19 +41,29 @@ final class Sfnt {
     const ttrue = 0x74727565; // 'true'
     if (version != trueType && version != otto && version != ttrue) {
       throw FontFormatException(
-          'unsupported font format 0x${version.toRadixString(16)} '
-          '(WOFF/WOFF2 must be decompressed first)');
+        'unsupported font format 0x${version.toRadixString(16)} '
+        '(WOFF/WOFF2 must be decompressed first)',
+      );
     }
     final numTables = r.u16(dir + 4);
     final tables = <String, SfntTableRecord>{};
     for (var i = 0; i < numTables; i++) {
       final o = dir + 12 + 16 * i;
-      final rec = SfntTableRecord(r.tag(o), r.u32(o + 4), r.u32(o + 8), r.u32(o + 12));
+      final rec = SfntTableRecord(
+        r.tag(o),
+        r.u32(o + 4),
+        r.u32(o + 8),
+        r.u32(o + 12),
+      );
       if (rec.offset + rec.length > bytes.length) {
         // Tolerate a truncated last table by clamping, as most engines do.
         if (rec.offset >= bytes.length) continue;
         tables[rec.tag] = SfntTableRecord(
-            rec.tag, rec.checksum, rec.offset, bytes.length - rec.offset);
+          rec.tag,
+          rec.checksum,
+          rec.offset,
+          bytes.length - rec.offset,
+        );
         continue;
       }
       tables[rec.tag] = rec;
@@ -64,7 +74,10 @@ final class Sfnt {
   /// Number of fonts in [bytes] (1 for a non-collection).
   static int fontCount(Uint8List bytes) {
     if (bytes.length >= 12 &&
-        bytes[0] == 0x74 && bytes[1] == 0x74 && bytes[2] == 0x63 && bytes[3] == 0x66) {
+        bytes[0] == 0x74 &&
+        bytes[1] == 0x74 &&
+        bytes[2] == 0x63 &&
+        bytes[3] == 0x66) {
       return ByteData.sublistView(bytes).getUint32(8);
     }
     return 1;

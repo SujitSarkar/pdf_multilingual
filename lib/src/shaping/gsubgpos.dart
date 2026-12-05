@@ -59,20 +59,20 @@ final class LookupAccel {
     final r = table.reader;
     if (r != null) {
       void parseAll() {
-      for (final o in lookup.subtableOffsets) {
-        if (o < 0) continue;
-        Subtable? s;
-        try {
-          s = table.isGpos
-              ? parseGposSubtable(r, lookup.type, o)
-              : parseGsubSubtable(r, lookup.type, o);
-        } on FontFormatException {
-          s = null;
-        } on RangeError {
-          s = null;
+        for (final o in lookup.subtableOffsets) {
+          if (o < 0) continue;
+          Subtable? s;
+          try {
+            s = table.isGpos
+                ? parseGposSubtable(r, lookup.type, o)
+                : parseGsubSubtable(r, lookup.type, o);
+          } on FontFormatException {
+            s = null;
+          } on RangeError {
+            s = null;
+          }
+          if (s != null) subs.add(s);
         }
-        if (s != null) subs.add(s);
-      }
       }
 
       // Lookups are parsed on first use, against the table's read budget.
@@ -95,19 +95,19 @@ enum MatchKind { none, always, glyph, classDef, coverage }
 /// A rule-value matcher (`match_func` + `match_data`).
 final class Matcher {
   const Matcher.glyph()
-      : kind = MatchKind.glyph,
-        classDef = null,
-        coverages = null;
+    : kind = MatchKind.glyph,
+      classDef = null,
+      coverages = null;
   const Matcher.always()
-      : kind = MatchKind.always,
-        classDef = null,
-        coverages = null;
+    : kind = MatchKind.always,
+      classDef = null,
+      coverages = null;
   const Matcher.cls(ClassDef this.classDef)
-      : kind = MatchKind.classDef,
-        coverages = null;
+    : kind = MatchKind.classDef,
+      coverages = null;
   const Matcher.cov(List<Coverage> this.coverages)
-      : kind = MatchKind.coverage,
-        classDef = null;
+    : kind = MatchKind.coverage,
+      classDef = null;
 
   final MatchKind kind;
   final ClassDef? classDef;
@@ -210,12 +210,15 @@ final class SkippingIterator {
   int _maySkipInfo(int cp, int v1, int v2) {
     if (!c.checkGlyphPropertyRaw(cp, v1 & 0xFFFF, lookupProps)) return _skipYes;
     // _hb_glyph_info_is_default_ignorable
-    if ((v2 & UProps.maskIgnorable) != 0 && (v1 & GlyphProps.substituted) == 0) {
+    if ((v2 & UProps.maskIgnorable) != 0 &&
+        (v1 & GlyphProps.substituted) == 0) {
       final isFormat = (v2 & UProps.maskGenCat) == Gc.format;
       final zwnj = isFormat && (v2 & UProps.maskCfZwnj) != 0;
       final zwj = isFormat && (v2 & UProps.maskCfZwj) != 0;
       final hidden = (v2 & UProps.maskHidden) != 0;
-      if ((ignoreZwnj || !zwnj) && (ignoreZwj || !zwj) && (ignoreHidden || !hidden)) {
+      if ((ignoreZwnj || !zwnj) &&
+          (ignoreZwj || !zwj) &&
+          (ignoreHidden || !hidden)) {
         return _skipMaybe;
       }
     }
@@ -235,7 +238,9 @@ final class SkippingIterator {
   }
 
   int _matchRaw(int cp, int m, int v1, int v2) {
-    if (perSyllable && syllable != 0 && syllable != (v1 >> 24)) return iterNotMatch;
+    if (perSyllable && syllable != 0 && syllable != (v1 >> 24)) {
+      return iterNotMatch;
+    }
     final skip = _maySkipInfo(cp, v1, v2);
     if (skip == _skipYes) return iterSkip;
     final match = _mayMatchInfo(m, v1, cp);
@@ -312,9 +317,9 @@ final class SkippingIterator {
 /// `hb_ot_apply_context_t`.
 final class ApplyContext {
   ApplyContext(this.tableIndex, this.font, this.buffer, this.table)
-      : gdef = font.face.gdef,
-        direction = buffer.direction!,
-        hasGlyphClasses = font.face.gdef.hasGlyphClasses {
+    : gdef = font.face.gdef,
+      direction = buffer.direction!,
+      hasGlyphClasses = font.face.gdef.hasGlyphClasses {
     iterInput = SkippingIterator(this);
     iterContext = SkippingIterator(this);
     digest = SetDigest();
@@ -394,7 +399,8 @@ final class ApplyContext {
   int randomNumber() {
     // uint32_t arithmetic: the product wraps modulo 2^32 before the modulus
     // (exact in doubles too, since the product is below 2^53).
-    buffer.randomState = ((buffer.randomState * 48271) % 4294967296) % 2147483647;
+    buffer.randomState =
+        ((buffer.randomState * 48271) % 4294967296) % 2147483647;
     return buffer.randomState;
   }
 
@@ -420,8 +426,12 @@ final class ApplyContext {
   bool checkGlyphProperty(int i, int matchProps) =>
       checkGlyphPropertyRaw(buffer.cp[i], buffer.glyphProps(i), matchProps);
 
-  void _setGlyphClass(int glyph,
-      [int classGuess = 0, bool ligature = false, bool component = false]) {
+  void _setGlyphClass(
+    int glyph, [
+    int classGuess = 0,
+    bool ligature = false,
+    bool component = false,
+  ]) {
     digest.add(glyph);
     final b = buffer;
     final i = b.idx;
@@ -492,7 +502,9 @@ final class ApplyContext {
     // in a fresh vector), so the caller's survive for `apply_lookup`.
     final savedMatchPositions = matchPositions;
     if (_recurseMatchPositions.length <= _recurseDepth) {
-      _recurseMatchPositions.add(List<int>.filled(Buffer.maxContextLength + 8, 0));
+      _recurseMatchPositions.add(
+        List<int>.filled(Buffer.maxContextLength + 8, 0),
+      );
     }
     matchPositions = _recurseMatchPositions[_recurseDepth++];
     final accel = LookupAccel.of(table, l);
@@ -524,8 +536,14 @@ final class MatchResult {
 
 /// `match_input`. [input] holds values for the 2nd..count-th glyphs starting
 /// at [inputPos]. Positions go to `c.matchPositions`.
-bool matchInput(ApplyContext c, int count, List<int> input, int inputPos,
-    Matcher matcher, MatchResult res) {
+bool matchInput(
+  ApplyContext c,
+  int count,
+  List<int> input,
+  int inputPos,
+  Matcher matcher,
+  MatchResult res,
+) {
   if (count > Buffer.maxContextLength) return false;
   final buffer = c.buffer;
   final it = c.iterInput;
@@ -585,7 +603,12 @@ bool matchInput(ApplyContext c, int count, List<int> input, int inputPos,
 
 /// `ligate_input`.
 void ligateInput(
-    ApplyContext c, int count, int matchEnd, int ligGlyph, int totalComponentCount) {
+  ApplyContext c,
+  int count,
+  int matchEnd,
+  int ligGlyph,
+  int totalComponentCount,
+) {
   final buffer = c.buffer;
   final matchPositions = c.matchPositions;
   buffer.mergeClusters(buffer.idx, matchEnd);
@@ -619,7 +642,8 @@ void ligateInput(
       if (isLigature) {
         var thisComp = buffer.ligComp(buffer.idx);
         if (thisComp == 0) thisComp = lastNumComponents;
-        final newLigComp = componentsSoFar -
+        final newLigComp =
+            componentsSoFar -
             lastNumComponents +
             (thisComp < lastNumComponents ? thisComp : lastNumComponents);
         buffer.setLigPropsForMark(buffer.idx, ligId, newLigComp);
@@ -638,7 +662,8 @@ void ligateInput(
       if (lastLigId != buffer.ligId(i)) break;
       final thisComp = buffer.ligComp(i);
       if (thisComp == 0) break;
-      final newLigComp = componentsSoFar -
+      final newLigComp =
+          componentsSoFar -
           lastNumComponents +
           (thisComp < lastNumComponents ? thisComp : lastNumComponents);
       buffer.setLigPropsForMark(i, ligId, newLigComp);
@@ -650,7 +675,12 @@ void ligateInput(
 
 /// `match_backtrack`; returns (ok, matchStart).
 (bool, int) matchBacktrack(
-    ApplyContext c, int count, List<int> backtrack, int pos, Matcher matcher) {
+  ApplyContext c,
+  int count,
+  List<int> backtrack,
+  int pos,
+  Matcher matcher,
+) {
   if (count == 0) return (true, c.buffer.backtrackLen());
   final it = c.iterContext;
   it.resetBack(c.buffer.backtrackLen());
@@ -662,8 +692,14 @@ void ligateInput(
 }
 
 /// `match_lookahead`; returns (ok, endIndex).
-(bool, int) matchLookahead(ApplyContext c, int count, List<int> lookahead, int pos,
-    Matcher matcher, int startIndex) {
+(bool, int) matchLookahead(
+  ApplyContext c,
+  int count,
+  List<int> lookahead,
+  int pos,
+  Matcher matcher,
+  int startIndex,
+) {
   if (count == 0) return (true, startIndex);
   final it = c.iterContext;
   it.reset(startIndex - 1);
@@ -677,7 +713,12 @@ void ligateInput(
 /// `apply_lookup`. [lookupRecords] holds (sequenceIndex, lookupIndex)
 /// pairs. Match positions are read from (and shared through)
 /// `c.matchPositions`, like HarfBuzz.
-void applyLookup(ApplyContext c, int count, List<int> lookupRecords, int matchEnd) {
+void applyLookup(
+  ApplyContext c,
+  int count,
+  List<int> lookupRecords,
+  int matchEnd,
+) {
   final buffer = c.buffer;
   final matchPositions = c.matchPositions;
   int end;
@@ -723,8 +764,11 @@ void applyLookup(ApplyContext c, int count, List<int> lookupRecords, int matchEn
     // Shift!
     final n = count - next;
     if (n > 0) {
-      matchPositions.setRange(next + delta, next + delta + n,
-          List<int>.generate(n, (k) => matchPositions[next + k]));
+      matchPositions.setRange(
+        next + delta,
+        next + delta + n,
+        List<int>.generate(n, (k) => matchPositions[next + k]),
+      );
     }
     next += delta;
     count += delta;
@@ -739,8 +783,14 @@ void applyLookup(ApplyContext c, int count, List<int> lookupRecords, int matchEn
 }
 
 /// `context_apply_lookup`.
-bool contextApplyLookup(ApplyContext c, int inputCount, List<int> input, int inputPos,
-    List<int> lookupRecords, Matcher matcher) {
+bool contextApplyLookup(
+  ApplyContext c,
+  int inputCount,
+  List<int> input,
+  int inputPos,
+  List<int> lookupRecords,
+  Matcher matcher,
+) {
   if (inputCount > Buffer.maxContextLength) return false;
   if (!c.buffer.successful) return false;
   final res = c.matchResult;
@@ -757,16 +807,17 @@ bool contextApplyLookup(ApplyContext c, int inputCount, List<int> input, int inp
 
 /// `chain_context_apply_lookup`.
 bool chainContextApplyLookup(
-    ApplyContext c,
-    List<int> backtrack,
-    int inputCount,
-    List<int> input,
-    int inputPos,
-    List<int> lookahead,
-    List<int> lookupRecords,
-    Matcher mBacktrack,
-    Matcher mInput,
-    Matcher mLookahead) {
+  ApplyContext c,
+  List<int> backtrack,
+  int inputCount,
+  List<int> input,
+  int inputPos,
+  List<int> lookahead,
+  List<int> lookupRecords,
+  Matcher mBacktrack,
+  Matcher mInput,
+  Matcher mLookahead,
+) {
   if (inputCount > Buffer.maxContextLength) return false;
   if (!c.buffer.successful) return false;
   final res = c.matchResult;
@@ -775,8 +826,14 @@ bool chainContextApplyLookup(
   final matchEnd = res.endPosition;
   if (ok) {
     endIndex = matchEnd;
-    final (la, e) =
-        matchLookahead(c, lookahead.length, lookahead, 0, mLookahead, matchEnd);
+    final (la, e) = matchLookahead(
+      c,
+      lookahead.length,
+      lookahead,
+      0,
+      mLookahead,
+      matchEnd,
+    );
     endIndex = e;
     ok = la;
   }
@@ -784,8 +841,13 @@ bool chainContextApplyLookup(
     c.buffer.unsafeToConcat(c.buffer.idx, endIndex);
     return false;
   }
-  final (bt, startIndex) =
-      matchBacktrack(c, backtrack.length, backtrack, 0, mBacktrack);
+  final (bt, startIndex) = matchBacktrack(
+    c,
+    backtrack.length,
+    backtrack,
+    0,
+    mBacktrack,
+  );
   if (!bt) {
     c.buffer.unsafeToConcatFromOutbuffer(startIndex, endIndex);
     return false;
@@ -801,7 +863,7 @@ bool chainContextApplyLookup(
 /// A (non-chain) context rule.
 final class Rule {
   Rule(this.input, this.lookups, [int? inputCount])
-      : inputCount = inputCount ?? input.length + 1;
+    : inputCount = inputCount ?? input.length + 1;
 
   /// Input values for the 2nd..n-th glyphs.
   final Uint16List input;
@@ -815,7 +877,13 @@ final class Rule {
 
 /// A chain context rule.
 final class ChainRule {
-  ChainRule(this.backtrack, this.input, this.lookahead, this.lookups, this.inputLenP1);
+  ChainRule(
+    this.backtrack,
+    this.input,
+    this.lookahead,
+    this.lookups,
+    this.inputLenP1,
+  );
   final Uint16List backtrack;
   final Uint16List input;
   final Uint16List lookahead;
@@ -861,7 +929,13 @@ List<ChainRule> _parseChainRuleSet(FontReader r, int o) {
   final rules = <ChainRule>[];
   for (var i = 0; i < n; i++) {
     final ro = r.u16(o + 2 + 2 * i);
-    final empty = ChainRule(Uint16List(0), Uint16List(0), Uint16List(0), Uint16List(0), 0);
+    final empty = ChainRule(
+      Uint16List(0),
+      Uint16List(0),
+      Uint16List(0),
+      Uint16List(0),
+      0,
+    );
     if (ro == 0) {
       rules.add(empty);
       continue;
@@ -940,11 +1014,18 @@ final class RulesetDigest {
 
 /// `RuleSet::apply`. [digest] and [getValue] are only given for class-based
 /// (format 2) subtables.
-bool ruleSetApply(ApplyContext c, List<Rule> rules, Matcher matcher,
-    [RulesetDigest? digest, int Function(int glyph)? getValue]) {
+bool ruleSetApply(
+  ApplyContext c,
+  List<Rule> rules,
+  Matcher matcher, [
+  RulesetDigest? digest,
+  int Function(int glyph)? getValue,
+]) {
   bool slow() {
     for (final r in rules) {
-      if (contextApplyLookup(c, r.inputCount, r.input, 0, r.lookups, matcher)) return true;
+      if (contextApplyLookup(c, r.inputCount, r.input, 0, r.lookups, matcher)) {
+        return true;
+      }
     }
     return false;
   }
@@ -963,7 +1044,9 @@ bool ruleSetApply(ApplyContext c, List<Rule> rules, Matcher matcher,
     if (it.maySkip(it.idx) != _skipNo) return slow();
     first = buffer.cp[it.idx];
     unsafeTo1 = it.idx + 1;
-    if (digest != null && getValue != null && !digest.mayHave(getValue(first))) {
+    if (digest != null &&
+        getValue != null &&
+        !digest.mayHave(getValue(first))) {
       buffer.unsafeToConcat(buffer.idx, unsafeTo1);
       return false;
     }
@@ -972,7 +1055,14 @@ bool ruleSetApply(ApplyContext c, List<Rule> rules, Matcher matcher,
     var ret = false;
     for (final r in rules) {
       if (r.inputCount <= 1) {
-        if (contextApplyLookup(c, r.inputCount, r.input, 0, r.lookups, matcher)) {
+        if (contextApplyLookup(
+          c,
+          r.inputCount,
+          r.input,
+          0,
+          r.lookups,
+          matcher,
+        )) {
           ret = true;
           break;
         }
@@ -992,8 +1082,18 @@ bool ruleSetApply(ApplyContext c, List<Rule> rules, Matcher matcher,
   final always = matcher.kind == MatchKind.none;
   for (final r in rules) {
     if (r.inputCount <= 1 || always || matcher.match(first, r.input[0])) {
-      if (second < 0 || r.inputCount <= 2 || always || matcher.match(second, r.input[1])) {
-        if (contextApplyLookup(c, r.inputCount, r.input, 0, r.lookups, matcher)) {
+      if (second < 0 ||
+          r.inputCount <= 2 ||
+          always ||
+          matcher.match(second, r.input[1])) {
+        if (contextApplyLookup(
+          c,
+          r.inputCount,
+          r.input,
+          0,
+          r.lookups,
+          matcher,
+        )) {
           if (unsafeTo != -1) buffer.unsafeToConcat(buffer.idx, unsafeTo);
           return true;
         }
@@ -1008,14 +1108,35 @@ bool ruleSetApply(ApplyContext c, List<Rule> rules, Matcher matcher,
   return false;
 }
 
-bool _chainRuleApply(ApplyContext c, ChainRule r, Matcher mb, Matcher mi, Matcher ml) =>
-    chainContextApplyLookup(c, r.backtrack, r.inputLenP1, r.input, 0, r.lookahead,
-        r.lookups, mb, mi, ml);
+bool _chainRuleApply(
+  ApplyContext c,
+  ChainRule r,
+  Matcher mb,
+  Matcher mi,
+  Matcher ml,
+) => chainContextApplyLookup(
+  c,
+  r.backtrack,
+  r.inputLenP1,
+  r.input,
+  0,
+  r.lookahead,
+  r.lookups,
+  mb,
+  mi,
+  ml,
+);
 
 /// `ChainRuleSet::apply`.
 bool chainRuleSetApply(
-    ApplyContext c, List<ChainRule> rules, Matcher mb, Matcher mi, Matcher ml,
-    [RulesetDigest? digest, int Function(int glyph)? getInputValue]) {
+  ApplyContext c,
+  List<ChainRule> rules,
+  Matcher mb,
+  Matcher mi,
+  Matcher ml, [
+  RulesetDigest? digest,
+  int Function(int glyph)? getInputValue,
+]) {
   bool slow() {
     for (final r in rules) {
       if (_chainRuleApply(c, r, mb, mi, ml)) return true;
@@ -1072,11 +1193,12 @@ bool chainRuleSetApply(
         : (r.lookahead.isEmpty || ml.match(first, r.lookahead[0]));
     if (firstOk) {
       if (lenP1 < 1) lenP1 = 1;
-      final secondOk = second < 0 ||
+      final secondOk =
+          second < 0 ||
           (lenP1 > 2
               ? mi.match(second, r.input[1])
               : (r.lookahead.length <= 2 - lenP1 ||
-                  ml.match(second, r.lookahead[2 - lenP1])));
+                    ml.match(second, r.lookahead[2 - lenP1])));
       if (secondOk) {
         if (_chainRuleApply(c, r, mb, mi, ml)) {
           if (unsafeTo != -1) buffer.unsafeToConcat(buffer.idx, unsafeTo);
@@ -1111,9 +1233,9 @@ final class ContextFormat1 extends Subtable {
 
 final class ContextFormat2 extends Subtable {
   ContextFormat2(this.coverage, this.classDef, this.ruleSets)
-      : digests = [
-          for (final rs in ruleSets) RulesetDigest.ofRules(rs ?? const [])
-        ];
+    : digests = [
+        for (final rs in ruleSets) RulesetDigest.ofRules(rs ?? const []),
+      ];
   @override
   final Coverage coverage;
   final ClassDef classDef;
@@ -1128,7 +1250,13 @@ final class ContextFormat2 extends Subtable {
     final klass = classDef.get(g);
     final rs = klass < ruleSets.length ? ruleSets[klass] : null;
     if (rs == null) return false;
-    return ruleSetApply(c, rs, Matcher.cls(classDef), digests[klass], classDef.get);
+    return ruleSetApply(
+      c,
+      rs,
+      Matcher.cls(classDef),
+      digests[klass],
+      classDef.get,
+    );
   }
 }
 
@@ -1136,8 +1264,9 @@ final class ContextFormat3 extends Subtable {
   ContextFormat3(this.coverages, this.lookups);
   final List<Coverage> coverages;
   final Uint16List lookups;
-  late final Uint16List _input =
-      Uint16List.fromList([for (var i = 1; i < coverages.length; i++) i]);
+  late final Uint16List _input = Uint16List.fromList([
+    for (var i = 1; i < coverages.length; i++) i,
+  ]);
 
   @override
   Coverage get coverage => coverages.isEmpty ? Coverage.empty : coverages[0];
@@ -1148,7 +1277,13 @@ final class ContextFormat3 extends Subtable {
     final index = coverages[0].get(c.buffer.cp[c.buffer.idx]);
     if (index == notCovered) return false;
     return contextApplyLookup(
-        c, coverages.length, _input, 0, lookups, Matcher.cov(coverages));
+      c,
+      coverages.length,
+      _input,
+      0,
+      lookups,
+      Matcher.cov(coverages),
+    );
   }
 }
 
@@ -1170,11 +1305,15 @@ final class ChainContextFormat1 extends Subtable {
 }
 
 final class ChainContextFormat2 extends Subtable {
-  ChainContextFormat2(this.coverage, this.backtrackClassDef, this.inputClassDef,
-      this.lookaheadClassDef, this.ruleSets)
-      : digests = [
-          for (final rs in ruleSets) RulesetDigest.ofChainRules(rs ?? const [])
-        ];
+  ChainContextFormat2(
+    this.coverage,
+    this.backtrackClassDef,
+    this.inputClassDef,
+    this.lookaheadClassDef,
+    this.ruleSets,
+  ) : digests = [
+        for (final rs in ruleSets) RulesetDigest.ofChainRules(rs ?? const []),
+      ];
   final List<RulesetDigest> digests;
   @override
   final Coverage coverage;
@@ -1191,9 +1330,15 @@ final class ChainContextFormat2 extends Subtable {
     final klass = inputClassDef.get(g);
     final rs = klass < ruleSets.length ? ruleSets[klass] : null;
     if (rs == null) return false;
-    return chainRuleSetApply(c, rs, Matcher.cls(backtrackClassDef),
-        Matcher.cls(inputClassDef), Matcher.cls(lookaheadClassDef), digests[klass],
-        inputClassDef.get);
+    return chainRuleSetApply(
+      c,
+      rs,
+      Matcher.cls(backtrackClassDef),
+      Matcher.cls(inputClassDef),
+      Matcher.cls(lookaheadClassDef),
+      digests[klass],
+      inputClassDef.get,
+    );
   }
 }
 
@@ -1203,12 +1348,15 @@ final class ChainContextFormat3 extends Subtable {
   final List<Coverage> input;
   final List<Coverage> lookahead;
   final Uint16List lookups;
-  late final Uint16List _b =
-      Uint16List.fromList([for (var i = 0; i < backtrack.length; i++) i]);
-  late final Uint16List _i =
-      Uint16List.fromList([for (var i = 1; i < input.length; i++) i]);
-  late final Uint16List _l =
-      Uint16List.fromList([for (var i = 0; i < lookahead.length; i++) i]);
+  late final Uint16List _b = Uint16List.fromList([
+    for (var i = 0; i < backtrack.length; i++) i,
+  ]);
+  late final Uint16List _i = Uint16List.fromList([
+    for (var i = 1; i < input.length; i++) i,
+  ]);
+  late final Uint16List _l = Uint16List.fromList([
+    for (var i = 0; i < lookahead.length; i++) i,
+  ]);
 
   @override
   Coverage get coverage => input.isEmpty ? Coverage.empty : input[0];
@@ -1218,14 +1366,26 @@ final class ChainContextFormat3 extends Subtable {
     if (input.isEmpty) return false;
     final index = input[0].get(c.buffer.cp[c.buffer.idx]);
     if (index == notCovered) return false;
-    return chainContextApplyLookup(c, _b, input.length, _i, 0, _l, lookups,
-        Matcher.cov(backtrack), Matcher.cov(input), Matcher.cov(lookahead));
+    return chainContextApplyLookup(
+      c,
+      _b,
+      input.length,
+      _i,
+      0,
+      _l,
+      lookups,
+      Matcher.cov(backtrack),
+      Matcher.cov(input),
+      Matcher.cov(lookahead),
+    );
   }
 }
 
 List<Coverage> _coverages(FontReader r, int base, int at, int n) {
   if (!r.inRange(at, 2 * n)) throw FontFormatException('coverage array');
-  return [for (var i = 0; i < n; i++) Coverage.parse(r, base + r.u16(at + 2 * i))];
+  return [
+    for (var i = 0; i < n; i++) Coverage.parse(r, base + r.u16(at + 2 * i)),
+  ];
 }
 
 /// Parses a Context (GSUB 5 / GPOS 7) subtable.
@@ -1377,7 +1537,13 @@ bool _applyString(ApplyContext c, Lookup lookup, LookupAccel accel) {
 }
 
 /// `hb_ot_map_t::apply` for table [tableIndex] (0 = GSUB, 1 = GPOS).
-void applyMap(OtMap map, int tableIndex, ShapePlan plan, FontInstance font, Buffer buffer) {
+void applyMap(
+  OtMap map,
+  int tableIndex,
+  ShapePlan plan,
+  FontInstance font,
+  Buffer buffer,
+) {
   final table = tableIndex == 0 ? font.face.gsub : font.face.gpos;
   final c = ApplyContext(tableIndex, font, buffer, table);
   var i = 0;

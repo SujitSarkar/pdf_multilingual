@@ -237,13 +237,15 @@ final Map<String, List<int>> _lang3Multi = {
   for (final e in otLanguages3Multi.split(' '))
     e.substring(0, e.indexOf(':')): [
       for (final t in e.substring(e.indexOf(':') + 1).split(','))
-        tag4(t.replaceAll('_', ' '))
-    ]
+        tag4(t.replaceAll('_', ' ')),
+    ],
 };
 final Set<String> _lang3Blocked = otLanguages3Blocked.split(' ').toSet();
 
 bool _isAlnum(int c) =>
-    (c >= 0x30 && c <= 0x39) || (c >= 0x41 && c <= 0x5A) || (c >= 0x61 && c <= 0x7A);
+    (c >= 0x30 && c <= 0x39) ||
+    (c >= 0x41 && c <= 0x5A) ||
+    (c >= 0x61 && c <= 0x7A);
 
 /// `subtag_matches(lang_str + from, limit, subtag)`.
 bool _subtagMatches(String s, int from, int limit, String subtag) {
@@ -267,8 +269,9 @@ bool _langMatches(String s, int from, int limit, String spec) {
 }
 
 List<int>? _complexLanguage(String s, int limit, int max) {
-  List<int> take(List<String> tags) =>
-      [for (var i = 0; i < tags.length && i < max; i++) tag4(tags[i])];
+  List<int> take(List<String> tags) => [
+    for (var i = 0; i < tags.length && i < max; i++) tag4(tags[i]),
+  ];
   var p = -1;
   var prefixOk = false;
   if (limit >= 7) {
@@ -283,11 +286,15 @@ List<int>? _complexLanguage(String s, int limit, int max) {
       case 'L':
         if (c == first && _langMatches(s, 1, limit, pat)) return take(tags);
       case 'N':
-        if (c == first && s.startsWith(pat, 1) && _subtagMatches(s, 0, limit, sub)) {
+        if (c == first &&
+            s.startsWith(pat, 1) &&
+            _subtagMatches(s, 0, limit, sub)) {
           return take(tags);
         }
       case 'C':
-        if (c == first && s.length > 1 && s.substring(1) == pat) return take(tags);
+        if (c == first && s.length > 1 && s.substring(1) == pat) {
+          return take(tags);
+        }
     }
   }
   return null;
@@ -312,7 +319,10 @@ List<int> _tagsFromLanguage(String lang, int limit, int max) {
   }
   final dash = langStr.indexOf('-');
   final firstLen = dash >= 0 ? dash : lim;
-  final key = langStr.substring(0, firstLen > langStr.length ? langStr.length : firstLen);
+  final key = langStr.substring(
+    0,
+    firstLen > langStr.length ? langStr.length : firstLen,
+  );
   if (firstLen == 2) {
     final found = _lang2[key];
     if (found != null) {
@@ -327,7 +337,9 @@ List<int> _tagsFromLanguage(String lang, int limit, int max) {
     final single = _lang3[key];
     if (single != null) return max > 0 ? [single.first] : const [];
     final multi = _lang3Multi[key];
-    if (multi != null) return multi.length > max ? multi.sublist(0, max) : multi;
+    if (multi != null) {
+      return multi.length > max ? multi.sublist(0, max) : multi;
+    }
     if (_lang3Blocked.contains(key)) return const [];
     return [tag4(key) & ~0x20202000];
   }
@@ -371,7 +383,11 @@ int? _parsePrivateUse(String? sub, String prefix, bool upper) {
     codes.addAll(bytes);
   } else {
     var n = 0;
-    for (; n < 4 && s + n < sub.length && _isAlnum(sub.codeUnitAt(s + n)); n++) {
+    for (
+      ;
+      n < 4 && s + n < sub.length && _isAlnum(sub.codeUnitAt(s + n));
+      n++
+    ) {
       var c = sub.codeUnitAt(s + n);
       if (upper && c >= 0x61 && c <= 0x7A) c -= 0x20;
       if (!upper && c >= 0x41 && c <= 0x5A) c += 0x20;
@@ -389,8 +405,12 @@ int? _parsePrivateUse(String? sub, String prefix, bool upper) {
 
 /// `hb_ot_tags_from_script_and_language`. [language] must be canonical (see
 /// [canonicalLanguage]); null means `HB_LANGUAGE_INVALID`.
-(List<int>, List<int>) otTagsFromScriptAndLanguage(int script, String? language,
-    {int maxScripts = 3, int maxLanguages = 3}) {
+(List<int>, List<int>) otTagsFromScriptAndLanguage(
+  int script,
+  String? language, {
+  int maxScripts = 3,
+  int maxLanguages = 3,
+}) {
   var needsScript = true;
   List<int> scriptTags = const [];
   var languageTags = const <int>[];
@@ -426,7 +446,11 @@ int? _parsePrivateUse(String? sub, String prefix, bool upper) {
     if (lt != null) {
       languageTags = [lt];
     } else {
-      languageTags = _tagsFromLanguage(lang, limit ?? lang.length, maxLanguages);
+      languageTags = _tagsFromLanguage(
+        lang,
+        limit ?? lang.length,
+        maxLanguages,
+      );
     }
   }
   if (needsScript) scriptTags = _allTagsFromScript(script, maxScripts);

@@ -43,12 +43,26 @@ final class Lookup {
 
 /// The common GSUB/GPOS header: script, feature and lookup lists.
 final class LayoutTable {
-  LayoutTable._(this.reader, this.isGpos, this._scriptList, this._featureList,
-      this._lookupList, this.featureVariations, this.lookups);
+  LayoutTable._(
+    this.reader,
+    this.isGpos,
+    this._scriptList,
+    this._featureList,
+    this._lookupList,
+    this.featureVariations,
+    this.lookups,
+  );
 
   /// An empty table.
   factory LayoutTable.empty(bool isGpos) => LayoutTable._(
-      null, isGpos, -1, -1, -1, FeatureVariations.empty, const []);
+    null,
+    isGpos,
+    -1,
+    -1,
+    -1,
+    FeatureVariations.empty,
+    const [],
+  );
 
   /// Parses a GSUB (`isGpos == false`) or GPOS table. Malformed tables yield
   /// an empty table, like HarfBuzz's sanitizer.
@@ -164,8 +178,7 @@ final class LayoutTable {
 
   int get scriptCount => _scriptList < 0 ? 0 : reader!.u16(_scriptList);
 
-  int scriptTag(int i) =>
-      reader!.u32(_scriptList + 2 + 6 * i);
+  int scriptTag(int i) => reader!.u32(_scriptList + 2 + 6 * i);
 
   /// Binary search over a sorted tag record array; returns index or
   /// [notFoundIndex].
@@ -293,7 +306,10 @@ final class LayoutTable {
   /// record [variationsIndex] (`feature_with_variations_get_lookups`).
   List<int> featureLookups(int featureIndex, int variationsIndex) {
     if (variationsIndex != FeatureVariations.notFound) {
-      final sub = featureVariations.findSubstitute(variationsIndex, featureIndex);
+      final sub = featureVariations.findSubstitute(
+        variationsIndex,
+        featureIndex,
+      );
       if (sub == -2) return const [];
       if (sub >= 0) return _featureLookups(sub);
     }
@@ -302,12 +318,19 @@ final class LayoutTable {
 
   /// FeatureVariations 1.1 lookup variations for [featureIndex], or null
   /// (`get_lookup_variations`).
-  List<int>? lookupVariations(int featureIndex, int variationsIndex, List<int> coords,
-          ItemVariationStore store) =>
-      featureVariations.hasLookupVariations
-          ? featureVariations.lookupVariations(
-              featureIndex, featureLookups(featureIndex, variationsIndex), coords, store)
-          : null;
+  List<int>? lookupVariations(
+    int featureIndex,
+    int variationsIndex,
+    List<int> coords,
+    ItemVariationStore store,
+  ) => featureVariations.hasLookupVariations
+      ? featureVariations.lookupVariations(
+          featureIndex,
+          featureLookups(featureIndex, variationsIndex),
+          coords,
+          store,
+        )
+      : null;
 
   /// `find_variations_index`.
   int findVariationsIndex(List<int> coords, ItemVariationStore store) =>
@@ -316,11 +339,23 @@ final class LayoutTable {
 
 /// GDEF table.
 final class Gdef {
-  Gdef._(this.reader, this.glyphClassDef, this.markAttachClassDef,
-      this.markGlyphSets, this.varStore, this.hasGlyphClasses);
+  Gdef._(
+    this.reader,
+    this.glyphClassDef,
+    this.markAttachClassDef,
+    this.markGlyphSets,
+    this.varStore,
+    this.hasGlyphClasses,
+  );
 
   static final Gdef empty = Gdef._(
-      null, ClassDef.empty, ClassDef.empty, const [], ItemVariationStore.empty, false);
+    null,
+    ClassDef.empty,
+    ClassDef.empty,
+    const [],
+    ItemVariationStore.empty,
+    false,
+  );
 
   factory Gdef.parse(FontReader? r) {
     if (r == null) return empty;

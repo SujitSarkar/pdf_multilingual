@@ -28,7 +28,8 @@ const int mapMaxBits = 8;
 const int mapMaxValue = (1 << mapMaxBits) - 1;
 
 /// A GSUB/GPOS pause callback. Returns true if the buffer changed.
-typedef PauseFunc = bool Function(ShapePlan plan, FontInstance font, Buffer buffer);
+typedef PauseFunc =
+    bool Function(ShapePlan plan, FontInstance font, Buffer buffer);
 
 final class FeatureMap {
   int tag = 0;
@@ -46,8 +47,15 @@ final class FeatureMap {
 }
 
 final class LookupMap {
-  LookupMap(this.index, this.mask, this.autoZwnj, this.autoZwj, this.random,
-      this.perSyllable, this.featureTag);
+  LookupMap(
+    this.index,
+    this.mask,
+    this.autoZwnj,
+    this.autoZwj,
+    this.random,
+    this.perSyllable,
+    this.featureTag,
+  );
   final int index;
   int mask;
   bool autoZwnj;
@@ -93,12 +101,20 @@ final class OtMap {
   bool isGlobal(int tag) => _find(tag)?.isGlobal ?? false;
   bool needsFallback(int tag) => _find(tag)?.needsFallback ?? false;
   int get1Mask(int tag) => _find(tag)?.oneMask ?? 0;
-  int getFeatureIndex(int table, int tag) => _find(tag)?.index[table] ?? notFoundIndex;
+  int getFeatureIndex(int table, int tag) =>
+      _find(tag)?.index[table] ?? notFoundIndex;
 }
 
 final class _FeatureInfo {
-  _FeatureInfo(this.tag, this.seq, this.maxValue, this.flags, this.defaultValue,
-      this.stage0, this.stage1);
+  _FeatureInfo(
+    this.tag,
+    this.seq,
+    this.maxValue,
+    this.flags,
+    this.defaultValue,
+    this.stage0,
+    this.stage1,
+  );
   final int tag;
   final int seq;
   int maxValue;
@@ -117,7 +133,10 @@ final class _StageInfo {
 /// `hb_ot_map_builder_t`.
 final class OtMapBuilder {
   OtMapBuilder(this.face, this.direction, this.script, this.language) {
-    final (scriptTags, languageTags) = otTagsFromScriptAndLanguage(script, language);
+    final (scriptTags, languageTags) = otTagsFromScriptAndLanguage(
+      script,
+      language,
+    );
     final tables = [face.gsub, face.gpos];
     for (var t = 0; t < 2; t++) {
       final table = tables[t];
@@ -179,9 +198,17 @@ final class OtMapBuilder {
 
   void addFeature(int tag, [int flags = FeatureFlags.none, int value = 1]) {
     if (tag == 0) return;
-    _featureInfos.add(_FeatureInfo(tag, _featureInfos.length + 1, value, flags,
-        (flags & FeatureFlags.global) != 0 ? value : 0, currentStage[0],
-        currentStage[1]));
+    _featureInfos.add(
+      _FeatureInfo(
+        tag,
+        _featureInfos.length + 1,
+        value,
+        flags,
+        (flags & FeatureFlags.global) != 0 ? value : 0,
+        currentStage[0],
+        currentStage[1],
+      ),
+    );
   }
 
   void enableFeature(int tag, [int flags = FeatureFlags.none, int value = 1]) =>
@@ -206,26 +233,41 @@ final class OtMapBuilder {
 
   int _findLangFeature(int t, int tag) {
     final table = _table(t);
-    for (final fi in table.langSysFeatureIndices(scriptIndex[t], languageIndex[t])) {
+    for (final fi in table.langSysFeatureIndices(
+      scriptIndex[t],
+      languageIndex[t],
+    )) {
       if (table.featureTag(fi) == tag) return fi;
     }
     return notFoundIndex;
   }
 
-  void _addLookups(OtMap m, int t, int featureIndex, int variationsIndex, int mask,
-      [bool autoZwnj = true,
-      bool autoZwj = true,
-      bool random = false,
-      bool perSyllable = false,
-      int featureTag = 0]) {
+  void _addLookups(
+    OtMap m,
+    int t,
+    int featureIndex,
+    int variationsIndex,
+    int mask, [
+    bool autoZwnj = true,
+    bool autoZwj = true,
+    bool random = false,
+    bool perSyllable = false,
+    int featureTag = 0,
+  ]) {
     final table = _table(t);
     final count = table.lookupCount;
-    final varied =
-        table.lookupVariations(featureIndex, variationsIndex, _coords, face.gdef.varStore);
-    for (final li in varied ?? table.featureLookups(featureIndex, variationsIndex)) {
+    final varied = table.lookupVariations(
+      featureIndex,
+      variationsIndex,
+      _coords,
+      face.gdef.varStore,
+    );
+    for (final li
+        in varied ?? table.featureLookups(featureIndex, variationsIndex)) {
       if (li >= count) continue;
       m.lookups[t].add(
-          LookupMap(li, mask, autoZwnj, autoZwj, random, perSyllable, featureTag));
+        LookupMap(li, mask, autoZwnj, autoZwj, random, perSyllable, featureTag),
+      );
     }
   }
 
@@ -233,7 +275,11 @@ final class OtMapBuilder {
 
   /// Compiles the map. [coords] (normalized) evaluate FeatureVariations 1.1
   /// lookup conditions.
-  void compile(OtMap m, List<int> variationsIndex, [List<int> coords = const []]) {
+  void compile(
+    OtMap m,
+    List<int> variationsIndex, [
+    List<int> coords = const [],
+  ]) {
     _coords = coords;
     const globalBitShift = 31;
     const globalBitMask = 1 << globalBitShift;
@@ -254,9 +300,11 @@ final class OtMapBuilder {
     final f = _featureInfos;
     if (f.isNotEmpty) {
       if (!isSimple) {
-        f.sort((a, b) => a.tag != b.tag
-            ? (a.tag < b.tag ? -1 : 1)
-            : (a.seq < b.seq ? -1 : (a.seq > b.seq ? 1 : 0)));
+        f.sort(
+          (a, b) => a.tag != b.tag
+              ? (a.tag < b.tag ? -1 : 1)
+              : (a.seq < b.seq ? -1 : (a.seq > b.seq ? 1 : 0)),
+        );
       }
       var j = 0;
       for (var i = 1; i < f.length; i++) {
@@ -285,7 +333,10 @@ final class OtMapBuilder {
     final featureIndices = <Map<int, int>>[{}, {}];
     for (var t = 0; t < 2; t++) {
       final table = _table(t);
-      final list = table.langSysFeatureIndices(scriptIndex[t], languageIndex[t]);
+      final list = table.langSysFeatureIndices(
+        scriptIndex[t],
+        languageIndex[t],
+      );
       for (var i = list.length; i > 0; i--) {
         final fi = list[i - 1];
         featureIndices[t][table.featureTag(fi)] = fi;
@@ -366,13 +417,28 @@ final class OtMapBuilder {
       for (var stage = 0; stage < currentStage[t]; stage++) {
         if (requiredFeatureIndex[t] != notFoundIndex &&
             requiredFeatureStage[t] == stage) {
-          _addLookups(m, t, requiredFeatureIndex[t], variationsIndex[t], globalBitMask);
+          _addLookups(
+            m,
+            t,
+            requiredFeatureIndex[t],
+            variationsIndex[t],
+            globalBitMask,
+          );
         }
         for (final feature in m.features) {
           if (feature.stage[t] == stage) {
-            _addLookups(m, t, feature.index[t], variationsIndex[t], feature.mask,
-                feature.autoZwnj, feature.autoZwj, feature.random,
-                feature.perSyllable, feature.tag);
+            _addLookups(
+              m,
+              t,
+              feature.index[t],
+              variationsIndex[t],
+              feature.mask,
+              feature.autoZwnj,
+              feature.autoZwj,
+              feature.random,
+              feature.perSyllable,
+              feature.tag,
+            );
           }
         }
         if (lastNumLookups + 1 < lookups.length) {
@@ -393,8 +459,11 @@ final class OtMapBuilder {
           lookups.length = j + 1;
         }
         lastNumLookups = lookups.length;
-        if (stageIndex < _stages[t].length && _stages[t][stageIndex].index == stage) {
-          m.stages[t].add(StageMap(lastNumLookups, _stages[t][stageIndex].pauseFunc));
+        if (stageIndex < _stages[t].length &&
+            _stages[t][stageIndex].index == stage) {
+          m.stages[t].add(
+            StageMap(lastNumLookups, _stages[t][stageIndex].pauseFunc),
+          );
           stageIndex++;
         }
       }

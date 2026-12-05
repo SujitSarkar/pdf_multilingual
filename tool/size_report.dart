@@ -44,7 +44,7 @@ void main(List<String> args) {
   // 2. Generated table payload.
   final tables = File('lib/src/unicode/tables.g.dart').readAsStringSync();
   var raw = 0;
-  for (final m in RegExp(r"= '([A-Za-z0-9+/=]+)';").allMatches(tables)) {
+  for (final m in RegExp(r"=\s*'([A-Za-z0-9+/=]+)';").allMatches(tables)) {
     raw += base64.decode(m.group(1)!).length;
   }
   stdout.writeln('Unicode tables: ${(raw / 1024).toStringAsFixed(1)} KB raw');

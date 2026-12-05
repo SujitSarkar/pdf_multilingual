@@ -1,6 +1,8 @@
 // Copyright 2026 Sujit Sarkar. Licensed under the Apache License, Version 2.0.
 // Ported from HarfBuzz 15.2.0 (hb-ot-cmap-table.hh), Old MIT License; see THIRD_PARTY_NOTICES.md.
 
+import 'dart:typed_data';
+
 import 'arabic_pua.dart';
 import 'reader.dart';
 
@@ -61,7 +63,14 @@ final class Cmap {
         };
       } else {
         for (final pe in const [
-          [3, 10], [0, 6], [0, 4], [3, 1], [0, 3], [0, 2], [0, 1], [0, 0]
+          [3, 10],
+          [0, 6],
+          [0, 4],
+          [3, 1],
+          [0, 3],
+          [0, 2],
+          [0, 1],
+          [0, 0],
         ]) {
           sub = find(pe[0], pe[1]);
           if (sub >= 0) break;
@@ -110,9 +119,28 @@ final class Cmap {
   final int _mode;
   final int _uvs;
 
+  // Direct-mapped cache of nominal lookups: text repeats a small set of
+  // characters, and a lookup is a binary search in the font data.
+  static const _cacheSize = 256;
+  final Int32List _cacheKey = Int32List(_cacheSize)
+    ..fillRange(0, _cacheSize, -1);
+  final Int32List _cacheGlyph = Int32List(_cacheSize);
+
   /// Nominal glyph for [cp], or null.
   int? nominal(int cp) {
-    if (_r == null || _sub < 0) return null;
+    if (_r == null || _sub < 0 || cp < 0) return null;
+    final slot = cp & (_cacheSize - 1);
+    if (_cacheKey[slot] == cp) {
+      final g = _cacheGlyph[slot];
+      return g < 0 ? null : g;
+    }
+    final g = _nominal(cp);
+    _cacheKey[slot] = cp;
+    _cacheGlyph[slot] = g ?? -1;
+    return g;
+  }
+
+  int? _nominal(int cp) {
     try {
       switch (_mode) {
         case 1:
@@ -182,7 +210,9 @@ final class Cmap {
           } else if (cp > e) {
             lo = mid + 1;
           } else {
-            final gid = f13 ? r.u32(g + 8) : (r.u32(g + 8) + (cp - s)) & 0xFFFFFFFF;
+            final gid = f13
+                ? r.u32(g + 8)
+                : (r.u32(g + 8) + (cp - s)) & 0xFFFFFFFF;
             return gid == 0 ? null : gid;
           }
         }

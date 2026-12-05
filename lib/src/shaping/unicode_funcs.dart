@@ -5,7 +5,264 @@ import '../unicode/props.dart' as props;
 import 'buffer.dart';
 
 /// `_hb_modified_combining_class`.
-const List<int> _modifiedCombiningClass = [0,1,2,3,4,5,6,7,8,9,22,15,16,17,23,18,19,20,21,14,24,12,25,13,10,11,26,28,29,30,31,32,33,27,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,4,85,86,87,88,89,90,5,92,93,94,95,96,97,98,99,100,101,102,3,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,132,131,131,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255];
+const List<int> _modifiedCombiningClass = [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  22,
+  15,
+  16,
+  17,
+  23,
+  18,
+  19,
+  20,
+  21,
+  14,
+  24,
+  12,
+  25,
+  13,
+  10,
+  11,
+  26,
+  28,
+  29,
+  30,
+  31,
+  32,
+  33,
+  27,
+  34,
+  35,
+  36,
+  37,
+  38,
+  39,
+  40,
+  41,
+  42,
+  43,
+  44,
+  45,
+  46,
+  47,
+  48,
+  49,
+  50,
+  51,
+  52,
+  53,
+  54,
+  55,
+  56,
+  57,
+  58,
+  59,
+  60,
+  61,
+  62,
+  63,
+  64,
+  65,
+  66,
+  67,
+  68,
+  69,
+  70,
+  71,
+  72,
+  73,
+  74,
+  75,
+  76,
+  77,
+  78,
+  79,
+  80,
+  81,
+  82,
+  83,
+  4,
+  85,
+  86,
+  87,
+  88,
+  89,
+  90,
+  5,
+  92,
+  93,
+  94,
+  95,
+  96,
+  97,
+  98,
+  99,
+  100,
+  101,
+  102,
+  3,
+  104,
+  105,
+  106,
+  107,
+  108,
+  109,
+  110,
+  111,
+  112,
+  113,
+  114,
+  115,
+  116,
+  117,
+  118,
+  119,
+  120,
+  121,
+  122,
+  123,
+  124,
+  125,
+  126,
+  127,
+  128,
+  129,
+  132,
+  131,
+  131,
+  133,
+  134,
+  135,
+  136,
+  137,
+  138,
+  139,
+  140,
+  141,
+  142,
+  143,
+  144,
+  145,
+  146,
+  147,
+  148,
+  149,
+  150,
+  151,
+  152,
+  153,
+  154,
+  155,
+  156,
+  157,
+  158,
+  159,
+  160,
+  161,
+  162,
+  163,
+  164,
+  165,
+  166,
+  167,
+  168,
+  169,
+  170,
+  171,
+  172,
+  173,
+  174,
+  175,
+  176,
+  177,
+  178,
+  179,
+  180,
+  181,
+  182,
+  183,
+  184,
+  185,
+  186,
+  187,
+  188,
+  189,
+  190,
+  191,
+  192,
+  193,
+  194,
+  195,
+  196,
+  197,
+  198,
+  199,
+  200,
+  201,
+  202,
+  203,
+  204,
+  205,
+  206,
+  207,
+  208,
+  209,
+  210,
+  211,
+  212,
+  213,
+  214,
+  215,
+  216,
+  217,
+  218,
+  219,
+  220,
+  221,
+  222,
+  223,
+  224,
+  225,
+  226,
+  227,
+  228,
+  229,
+  230,
+  231,
+  232,
+  233,
+  234,
+  235,
+  236,
+  237,
+  238,
+  239,
+  240,
+  241,
+  242,
+  243,
+  244,
+  245,
+  246,
+  247,
+  248,
+  249,
+  250,
+  251,
+  252,
+  253,
+  254,
+  255,
+];
 
 /// `hb_unicode_funcs_t::modified_combining_class`.
 int modifiedCombiningClass(int u) {
@@ -115,40 +372,74 @@ bool isVariationSelector(int u) =>
 /// `vertical_char_for`.
 int verticalCharFor(int u) {
   switch (u) {
-    case 0x2013: return 0xFE32;
-    case 0x2014: return 0xFE31;
-    case 0x2025: return 0xFE30;
-    case 0x2026: return 0xFE19;
-    case 0x3001: return 0xFE11;
-    case 0x3002: return 0xFE12;
-    case 0x3008: return 0xFE3F;
-    case 0x3009: return 0xFE40;
-    case 0x300A: return 0xFE3D;
-    case 0x300B: return 0xFE3E;
-    case 0x300C: return 0xFE41;
-    case 0x300D: return 0xFE42;
-    case 0x300E: return 0xFE43;
-    case 0x300F: return 0xFE44;
-    case 0x3010: return 0xFE3B;
-    case 0x3011: return 0xFE3C;
-    case 0x3014: return 0xFE39;
-    case 0x3015: return 0xFE3A;
-    case 0x3016: return 0xFE17;
-    case 0x3017: return 0xFE18;
-    case 0xFE4F: return 0xFE34;
-    case 0xFF01: return 0xFE15;
-    case 0xFF08: return 0xFE35;
-    case 0xFF09: return 0xFE36;
-    case 0xFF0C: return 0xFE10;
-    case 0xFF1A: return 0xFE13;
-    case 0xFF1B: return 0xFE14;
-    case 0xFF1F: return 0xFE16;
-    case 0xFF3B: return 0xFE47;
-    case 0xFF3D: return 0xFE48;
-    case 0xFF3F: return 0xFE33;
-    case 0xFF5B: return 0xFE37;
-    case 0xFF5D: return 0xFE38;
-    default: return u;
+    case 0x2013:
+      return 0xFE32;
+    case 0x2014:
+      return 0xFE31;
+    case 0x2025:
+      return 0xFE30;
+    case 0x2026:
+      return 0xFE19;
+    case 0x3001:
+      return 0xFE11;
+    case 0x3002:
+      return 0xFE12;
+    case 0x3008:
+      return 0xFE3F;
+    case 0x3009:
+      return 0xFE40;
+    case 0x300A:
+      return 0xFE3D;
+    case 0x300B:
+      return 0xFE3E;
+    case 0x300C:
+      return 0xFE41;
+    case 0x300D:
+      return 0xFE42;
+    case 0x300E:
+      return 0xFE43;
+    case 0x300F:
+      return 0xFE44;
+    case 0x3010:
+      return 0xFE3B;
+    case 0x3011:
+      return 0xFE3C;
+    case 0x3014:
+      return 0xFE39;
+    case 0x3015:
+      return 0xFE3A;
+    case 0x3016:
+      return 0xFE17;
+    case 0x3017:
+      return 0xFE18;
+    case 0xFE4F:
+      return 0xFE34;
+    case 0xFF01:
+      return 0xFE15;
+    case 0xFF08:
+      return 0xFE35;
+    case 0xFF09:
+      return 0xFE36;
+    case 0xFF0C:
+      return 0xFE10;
+    case 0xFF1A:
+      return 0xFE13;
+    case 0xFF1B:
+      return 0xFE14;
+    case 0xFF1F:
+      return 0xFE16;
+    case 0xFF3B:
+      return 0xFE47;
+    case 0xFF3D:
+      return 0xFE48;
+    case 0xFF3F:
+      return 0xFE33;
+    case 0xFF5B:
+      return 0xFE37;
+    case 0xFF5D:
+      return 0xFE38;
+    default:
+      return u;
   }
 }
 
@@ -165,12 +456,15 @@ bool isExtendedPictographic(int u) => props.isExtendedPictographic(u);
 
 /// `_hb_glyph_info_set_unicode_props` for buffer entry [i] (info array).
 void setUnicodeProps(Buffer buffer, int i) {
-  buffer.var2[i] = (buffer.var2[i] & 0xFFFF0000) | computeUnicodeProps(buffer, buffer.cp[i]);
+  buffer.var2[i] =
+      (buffer.var2[i] & 0xFFFF0000) | computeUnicodeProps(buffer, buffer.cp[i]);
 }
 
 /// Same, for out-buffer entry [i].
 void setUnicodePropsOut(Buffer buffer, int i) {
-  buffer.oVar2[i] = (buffer.oVar2[i] & 0xFFFF0000) | computeUnicodeProps(buffer, buffer.oCp[i]);
+  buffer.oVar2[i] =
+      (buffer.oVar2[i] & 0xFFFF0000) |
+      computeUnicodeProps(buffer, buffer.oCp[i]);
 }
 
 /// Computes the 16-bit unicode props of [u], updating scratch flags.

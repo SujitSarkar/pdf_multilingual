@@ -575,25 +575,20 @@ class ShapedPdfFont extends PdfFont {
       return cpToUnit[v.clamp(0, cpToUnit.length - 1)];
     }
 
-    final sorted = SplayTreeSet<int>.of(cl).toList();
-    final minV = sorted.first;
-    final nextOf = <int, int>{
-      for (var i = 0; i + 1 < sorted.length; i++) sorted[i]: sorted[i + 1],
-    };
-
-    // Groups of consecutive glyphs with equal cluster values.
+    // Groups of consecutive glyphs with equal cluster values. The run is
+    // monotone when the group values strictly increase (LTR) or decrease
+    // (RTL): glyph order follows the text, and the text of a group runs to
+    // the value of the group after it in logical order.
     final groups = <(int, int)>[];
     var monotone = true;
-    final seen = <int>{};
     for (var i = 0; i < n;) {
       var j = i + 1;
       while (j < n && cl[j] == cl[i]) {
         j++;
       }
-      if (!seen.add(cl[i])) monotone = false;
       if (groups.isNotEmpty) {
         final prev = cl[groups.last.$1];
-        if (rtl ? cl[i] > prev : cl[i] < prev) monotone = false;
+        if (rtl ? cl[i] >= prev : cl[i] <= prev) monotone = false;
       }
       groups.add((i, j));
       i = j;
@@ -609,10 +604,15 @@ class ShapedPdfFont extends PdfFont {
     }
 
     final out = <_Cluster>[];
-    for (final (a, b) in groups) {
+    final g = groups.length;
+    for (var k = 0; k < g; k++) {
+      final (a, b) = groups[k];
       final v = cl[a];
-      final next = nextOf[v];
-      final from = v == minV ? rangeStart : unit(v);
+      // Next value in logical order, null for the logically last group.
+      final nk = rtl ? k - 1 : k + 1;
+      final next = nk >= 0 && nk < g ? cl[groups[nk].$1] : null;
+      final first = rtl ? k == g - 1 : k == 0;
+      final from = first ? rangeStart : unit(v);
       final to = next == null ? rangeEnd : unit(next);
       final text = from < to ? source.substring(from, to) : '';
       var needs = _needsActualText(run, a, b, rtl, text);

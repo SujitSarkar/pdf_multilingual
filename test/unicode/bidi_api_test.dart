@@ -4,9 +4,9 @@ import 'package:pdf_multilingual/src/bidi/bidi.dart';
 import 'package:test/test.dart';
 
 List<(String, int)> visual(BidiParagraph p, [int start = 0, int? end]) => [
-      for (final r in p.visualRuns(start, end ?? p.text.length))
-        (p.text.substring(r.start, r.end), r.level),
-    ];
+  for (final r in p.visualRuns(start, end ?? p.text.length))
+    (p.text.substring(r.start, r.end), r.level),
+];
 
 void main() {
   test('empty text', () {
@@ -39,11 +39,7 @@ void main() {
 
   test('RTL paragraph, trailing whitespace reset by L1', () {
     final p = BidiParagraph.resolve('שלום world  ', baseLevel: 1);
-    expect(visual(p), [
-      ('  ', 1),
-      ('world', 2),
-      ('שלום ', 1),
-    ]);
+    expect(visual(p), [('  ', 1), ('world', 2), ('שלום ', 1)]);
     expect(p.lineLevels(0, p.text.length).last, 1);
   });
 

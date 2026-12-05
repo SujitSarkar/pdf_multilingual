@@ -20,7 +20,8 @@ class Placed {
   final String? actualText;
 
   @override
-  String toString() => 'g$gid@(${x.toStringAsFixed(2)},${y.toStringAsFixed(2)})';
+  String toString() =>
+      'g$gid@(${x.toStringAsFixed(2)},${y.toStringAsFixed(2)})';
 }
 
 class Interpreted {
@@ -36,8 +37,13 @@ class Interpreted {
 
 /// Interprets [content]. [width] gives a glyph's `/W` width (1/1000 em).
 /// Throws [FormatException] on unbalanced arrays or marked content.
-Interpreted interpret(String content, double Function(int gid) width,
-    {double fontSize = 0, double charSpace = 0, double rise = 0}) {
+Interpreted interpret(
+  String content,
+  double Function(int gid) width, {
+  double fontSize = 0,
+  double charSpace = 0,
+  double rise = 0,
+}) {
   var size = fontSize;
   var tc = charSpace;
   var ts = rise;
@@ -76,8 +82,9 @@ Interpreted interpret(String content, double Function(int gid) width,
     }
     if (c == '<' && i + 1 < content.length && content[i + 1] == '<') {
       // dictionary: capture /ActualText <hex> (possibly empty)
-      final m = RegExp(r'<<\s*/ActualText\s*<([0-9A-Fa-f]*)>\s*>>')
-          .matchAsPrefix(content, i);
+      final m = RegExp(
+        r'<<\s*/ActualText\s*<([0-9A-Fa-f]*)>\s*>>',
+      ).matchAsPrefix(content, i);
       String? at;
       int end;
       if (m != null) {
@@ -85,7 +92,7 @@ Interpreted interpret(String content, double Function(int gid) width,
         if (h.toUpperCase().startsWith('FEFF')) h = h.substring(4);
         final units = <int>[
           for (var k = 0; k + 4 <= h.length; k += 4)
-            int.parse(h.substring(k, k + 4), radix: 16)
+            int.parse(h.substring(k, k + 4), radix: 16),
         ];
         at = String.fromCharCodes(units);
         end = m.end - 2;
@@ -101,7 +108,7 @@ Interpreted interpret(String content, double Function(int gid) width,
       final hex = content.substring(i + 1, end);
       final gids = <int>[
         for (var k = 0; k + 4 <= hex.length; k += 4)
-          int.parse(hex.substring(k, k + 4), radix: 16)
+          int.parse(hex.substring(k, k + 4), radix: 16),
       ];
       (array ?? stack).add(gids);
       i = end + 1;

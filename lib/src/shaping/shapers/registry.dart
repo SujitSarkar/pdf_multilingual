@@ -75,20 +75,22 @@ const Shaper myanmarZawgyiShaper = myanmarZawgyiShaperImpl;
 const Shaper useShaper = universalShapingEngine;
 
 final Set<int> _useScripts = {
-  for (final s in ('Tibt Mong Sinh Buhd Hano Tglg Tagb Limb Tale Bugi Khar '
-          'Sylo Tfng Bali Nkoo Phag Cham Kali Lepc Rjng Saur Sund Egyp Java '
-          'Kthi Mtei Lana Tavt Batk Brah Mand Cakm Plrd Shrd Takr Dupl Gran '
-          'Khoj Sind Mahj Mani Modi Hmng Phlp Sidd Tirh Ahom Mult Adlm Bhks '
-          'Marc Newa Gonm Soyo Zanb Dogr Gong Rohg Maka Medf Sogo Sogd Elym '
-          'Nand Hmnp Wcho Chrs Diak Kits Yezi Cpmn Ougr Tnsa Toto Vith Kawi '
-          'Nagm Gara Gukh Krai Onao Sunu Todr Tutg Berf Sidt Tayo Tols Jurc '
-          'Pcun Seal')
-      .split(' '))
+  for (final s
+      in ('Tibt Mong Sinh Buhd Hano Tglg Tagb Limb Tale Bugi Khar '
+              'Sylo Tfng Bali Nkoo Phag Cham Kali Lepc Rjng Saur Sund Egyp Java '
+              'Kthi Mtei Lana Tavt Batk Brah Mand Cakm Plrd Shrd Takr Dupl Gran '
+              'Khoj Sind Mahj Mani Modi Hmng Phlp Sidd Tirh Ahom Mult Adlm Bhks '
+              'Marc Newa Gonm Soyo Zanb Dogr Gong Rohg Maka Medf Sogo Sogd Elym '
+              'Nand Hmnp Wcho Chrs Diak Kits Yezi Cpmn Ougr Tnsa Toto Vith Kawi '
+              'Nagm Gara Gukh Krai Onao Sunu Todr Tutg Berf Sidt Tayo Tols Jurc '
+              'Pcun Seal')
+          .split(' '))
     tag4(s),
 };
 
 final Set<int> _indicScripts = {
-  for (final s in 'Beng Deva Gujr Guru Knda Mlym Orya Taml Telu'.split(' ')) tag4(s),
+  for (final s in 'Beng Deva Gujr Guru Knda Mlym Orya Taml Telu'.split(' '))
+    tag4(s),
 };
 
 final int _arab = tag4('Arab');
@@ -118,7 +120,7 @@ Shaper categorizeShaper(int script, Direction direction, int gsubScript) {
   if (script == _hebr) return hebrewShaper;
   if (_indicScripts.contains(script)) {
     if (gsubScript == _dflt || gsubScript == _latn) return defaultShaper;
-    if ((gsubScript & 0xFF) == 0x33 /* '3' */) return useShaper;
+    if ((gsubScript & 0xFF) == 0x33 /* '3' */ ) return useShaper;
     return indicShaper;
   }
   if (script == _khmr) return khmerShaper;

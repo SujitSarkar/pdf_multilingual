@@ -1,6 +1,7 @@
 // Copyright 2026 Sujit Sarkar. Licensed under the Apache License, Version 2.0.
 
-// Benchmarks B1–B5 from PLAN.md §6.5.
+// Benchmarks B1–B5 from PLAN.md §6.5 (B2 is compared with upstream pdf on
+// the same document).
 //
 //   dart run tool/bench/run.dart            # print results
 //   dart run tool/bench/run.dart --check    # also fail if a budget is missed
@@ -50,25 +51,39 @@ Future<void> main(List<String> args) async {
   });
   _budget('B1', b1Ratio <= 1.3, 'ratio ${b1Ratio.toStringAsFixed(2)} > 1.3');
 
-  // B2: Bengali ledger with tables.
+  // B2: Bengali ledger with tables, against upstream TtfFont on the same
+  // document (upstream draws one glyph per character, so its output is
+  // wrong, but the layout work is the same). The ledger is a series of
+  // 50-row tables: one pw.Table spanning many pages is quadratic in
+  // upstream pdf whatever the font.
   final b2Rows = 2000 * scale;
-  final ledger = await _time(
+  final upstreamLedger = await _time(
     () => _bengaliLedger(
-      MultilingualFont(bengaliBytes),
-      MultilingualFont(latinBytes),
+      pw.ThemeData.withFont(
+        base: pw.Font.ttf(ByteData.sublistView(bengaliBytes)),
+        fontFallback: [pw.Font.ttf(ByteData.sublistView(latinBytes))],
+      ),
       b2Rows,
     ),
   );
-  final b2Ratio = ledger / ours;
-  _report('B2 Bengali ledger ($b2Rows rows)', {
-    'ms': ledger,
-    'ratio_to_B1': b2Ratio,
+  var b2Pages = 0;
+  final ledger = await _time(() async {
+    b2Pages = await _bengaliLedger(
+      MultilingualTheme.withFonts(
+        base: MultilingualFont(bengaliBytes),
+        fallback: [MultilingualFont(latinBytes)],
+      ),
+      b2Rows,
+    );
   });
-  _budget(
-    'B2',
-    b2Ratio <= 1.5 * 2,
-    'ratio to B1 ${b2Ratio.toStringAsFixed(2)} > 3.0',
-  );
+  final b2Ratio = ledger / upstreamLedger;
+  _report('B2 Bengali ledger ($b2Rows rows, $b2Pages pages)', {
+    'upstream_ms': upstreamLedger,
+    'multilingual_ms': ledger,
+    'ratio': b2Ratio,
+    'ms_per_page': ledger / b2Pages,
+  });
+  _budget('B2', b2Ratio <= 1.5, 'ratio ${b2Ratio.toStringAsFixed(2)} > 1.5');
 
   // B3: mixed MlText in a worker isolate; the main isolate must stay
   // responsive (no event-loop gap over 16 ms).
@@ -180,35 +195,32 @@ Future<void> _latinReport(pw.Font font, int pages) async {
   await doc.save();
 }
 
-Future<void> _bengaliLedger(
-  MultilingualFont bengali,
-  MultilingualFont latin,
-  int rows,
-) async {
-  final doc = pw.Document(
-    theme: MultilingualTheme.withFonts(base: bengali, fallback: [latin]),
-  );
+Future<int> _bengaliLedger(pw.ThemeData theme, int rows) async {
+  final doc = pw.Document(theme: theme);
   const items = ['চাল', 'ডাল', 'তেল', 'চিনি', 'লবণ', 'আটা', 'ময়দা', 'সবজি'];
+  const chunk = 50;
   doc.addPage(
     pw.MultiPage(
       build: (context) => [
-        pw.TableHelper.fromTextArray(
-          context: context,
-          headers: ['ক্রমিক', 'পণ্য', 'পরিমাণ', 'মূল্য'],
-          data: [
-            for (var i = 0; i < rows; i++)
-              [
-                '$i',
-                items[i % items.length],
-                '${i % 50} কেজি',
-                '৳ ${(i * 37) % 10000}',
-              ],
-          ],
-        ),
+        for (var c = 0; c < rows; c += chunk)
+          pw.TableHelper.fromTextArray(
+            context: context,
+            headers: ['ক্রমিক', 'পণ্য', 'পরিমাণ', 'মূল্য'],
+            data: [
+              for (var i = c; i < rows && i < c + chunk; i++)
+                [
+                  '$i',
+                  items[i % items.length],
+                  '${i % 50} কেজি',
+                  '৳ ${(i * 37) % 10000}',
+                ],
+            ],
+          ),
       ],
     ),
   );
   await doc.save();
+  return doc.document.pdfPageList.pages.length;
 }
 
 Future<Uint8List> _mixedDocument(

@@ -146,10 +146,11 @@ loses information. In debug mode you get an assertion pointing to `MlText`.
   boldItalic:)`, or set `pw.TextStyle(font:)` directly.
 - Global OpenType features and a language system for a font:
   `MultilingualFont(bytes, features: ['ss01', 'tnum'], language: 'mr')`.
-- Only the glyphs you use are embedded. A Bengali document with a 400 KB font
-  typically embeds about 30 KB.
+- Only the glyphs you use are embedded. A 93-page Bengali document set in
+  Noto Sans Bengali (a 101 KB font) embeds 24 KB of font data.
 - Use `font.covers(codePoint)` to check whether a font has a character.
-- Variable fonts render at their default instance.
+- Variable fonts render at their default instance. Variable CFF2 fonts are
+  embedded whole, not subset.
 - Form fields (`MlTextField`) get a correctly shaped initial appearance. When
   someone edits a field, the PDF viewer redraws it, and many viewers don't
   shape complex scripts in form fields.
@@ -182,6 +183,11 @@ await worker.close();
 ```
 
 On the web there are no isolates. The builder runs on the main thread.
+
+Split very long tables into several tables (for example 50 rows each). The
+`pdf` package measures every row of a table again for each page it spans, so
+one 4,000-row table takes about ten times longer than eighty 50-row tables,
+whatever font you use.
 
 ## Supported scripts
 

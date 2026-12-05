@@ -24,8 +24,15 @@ String noSpace(String s) => norm(s).replaceAll(' ', '');
 String hex4(int g) => g.toRadixString(16).padLeft(4, '0');
 
 void main() {
-  final skip = skipUnless(
-      ['qpdf', 'pdftotext', 'pdffonts', 'pdftoppm', 'mutool', 'hb-shape', 'ttx']);
+  final skip = skipUnless([
+    'qpdf',
+    'pdftotext',
+    'pdffonts',
+    'pdftoppm',
+    'mutool',
+    'hb-shape',
+    'ttx',
+  ]);
 
   group('pw.Text with ShapedPdfFont', () {
     const samples = {
@@ -39,19 +46,27 @@ void main() {
     late Map<String, HbShaper> shapers;
 
     setUpAll(() async {
-      shapers = {
-        for (final f in samples.keys) f: HbShaper('$fontsDir/$f'),
-      };
+      shapers = {for (final f in samples.keys) f: HbShaper('$fontsDir/$f')};
       final doc = pw.Document();
-      doc.addPage(pw.Page(
-          build: (c) => pw.Column(children: [
-                for (final e in samples.entries)
-                  pw.Text(e.value,
-                      style: pw.TextStyle(
-                          fontSize: 18,
-                          font: TestShapedFont(fontBytes(e.key),
-                              shaper: shapers[e.key]!.call))),
-              ])));
+      doc.addPage(
+        pw.Page(
+          build: (c) => pw.Column(
+            children: [
+              for (final e in samples.entries)
+                pw.Text(
+                  e.value,
+                  style: pw.TextStyle(
+                    fontSize: 18,
+                    font: TestShapedFont(
+                      fontBytes(e.key),
+                      shaper: shapers[e.key]!.call,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
       path = await saveDoc(doc, 'ptext.pdf');
     });
 
@@ -100,8 +115,12 @@ void main() {
       expect(content, contains(hex4(reph)));
       // সে: e-sign drawn before sa, inside an ActualText span.
       final se = bn('সেবা');
-      expect(content,
-          contains('/actualtext<feff09b809c7>>>bdc [<${hex4(se.glyphs[0])}${hex4(se.glyphs[1])}'));
+      expect(
+        content,
+        contains(
+          '/actualtext<feff09b809c7>>>bdc [<${hex4(se.glyphs[0])}${hex4(se.glyphs[1])}',
+        ),
+      );
     }, skip: skip);
 
     test('embedded subsets load in fontTools', () {
@@ -109,13 +128,16 @@ void main() {
       expect(files, hasLength(samples.length));
       for (var i = 0; i < files.length; i++) {
         final p = writeTemp('embedded_$i.ttf', files[i]);
-        final out = fontTools(r'''
+        final out = fontTools(
+          r'''
 import sys
 from fontTools.ttLib import TTFont
 f = TTFont(sys.argv[1], checkChecksums=2)
 f.ensureDecompiled()
 print(f['maxp'].numGlyphs)
-''', [p]);
+''',
+          [p],
+        );
         expect(int.parse(out.trim()), greaterThan(1));
         expect(Sfnt.parse(files[i]).has('GSUB'), isFalse);
       }
@@ -138,8 +160,12 @@ print(f['maxp'].numGlyphs)
       var y = 760.0;
       for (final (file, text) in lines) {
         final sh = HbShaper('$fontsDir/$file');
-        final f = fonts[file] ??= ShapedPdfFont(doc, loadSfnt(file),
-            shaper: sh.call, coverage: (_) => true);
+        final f = fonts[file] ??= ShapedPdfFont(
+          doc,
+          loadSfnt(file),
+          shaper: sh.call,
+          coverage: (_) => true,
+        );
         final run = sh(text);
         expect(run.direction.isBackward, isTrue);
         f.drawShapedRun(g, run, text, fontSize: 20, x: 40, y: y);
@@ -163,10 +189,15 @@ print(f['maxp'].numGlyphs)
 
     test('LTR lines with spaces extract exactly in both viewers', () async {
       const lines = [
-        ('NotoSansBengali-Regular.ttf',
-            'সেবা কি র্ক ক্ষ কর্মী সর্বোচ্চ কর্তৃপক্ষ আমি বাংলায় গান গাই'),
+        (
+          'NotoSansBengali-Regular.ttf',
+          'সেবা কি র্ক ক্ষ কর্মী সর্বোচ্চ কর্তৃপক্ষ আমি বাংলায় গান গাই',
+        ),
         ('NotoSerifBengali-Regular.ttf', 'কর্মী সেবা কিন্তু অর্থনীতি'),
-        ('NotoSansDevanagari-Regular.ttf', 'हिन्दी में क्षत्रिय धर्म कर्म र्क कि'),
+        (
+          'NotoSansDevanagari-Regular.ttf',
+          'हिन्दी में क्षत्रिय धर्म कर्म र्क कि',
+        ),
         ('NotoSansTamil-Regular.ttf', 'தமிழ் கொ கோ'),
         ('NotoSansMalayalam-Regular.ttf', 'മലയാളം ക്ഷ'),
         ('NotoSansSinhala-Regular.ttf', 'සිංහල'),
@@ -180,8 +211,12 @@ print(f['maxp'].numGlyphs)
       var y = 760.0;
       for (final (file, text) in lines) {
         final sh = HbShaper('$fontsDir/$file');
-        final f = ShapedPdfFont(doc, loadSfnt(file),
-            shaper: sh.call, coverage: (_) => true);
+        final f = ShapedPdfFont(
+          doc,
+          loadSfnt(file),
+          shaper: sh.call,
+          coverage: (_) => true,
+        );
         f.drawShapedRun(g, sh(text), text, fontSize: 18, x: 40, y: y);
         y -= 40;
       }
@@ -201,17 +236,31 @@ print(f['maxp'].numGlyphs)
       final a = fake.cmap.glyphOf(0x61);
       final acute = fake.cmap.glyphOf(0x301);
       final dot = fake.cmap.glyphOf(0x323);
-      final run = buildRun([a, acute, acute, dot, a],
-          clusters: [0, 0, 0, 0, 4],
-          advances: [561, 0, 0, 0, 561],
-          xOffsets: [0, -400, -400, -380, 0],
-          yOffsets: [0, 0, 250, 0, 0]);
+      final run = buildRun(
+        [a, acute, acute, dot, a],
+        clusters: [0, 0, 0, 0, 4],
+        advances: [561, 0, 0, 0, 561],
+        xOffsets: [0, -400, -400, -380, 0],
+        yOffsets: [0, 0, 250, 0, 0],
+      );
       const text = 'a\u0323\u0301\u0301a';
       final doc = PdfDocument();
       final page = PdfPage(doc, pageFormat: const PdfPageFormat(200, 100));
-      final f = ShapedPdfFont(doc, sf, shaper: fake.call, coverage: fake.covers);
-      f.drawShapedRun(page.getGraphics(), run, text,
-          fontSize: 40, x: 20, y: 30, rise: 2);
+      final f = ShapedPdfFont(
+        doc,
+        sf,
+        shaper: fake.call,
+        coverage: fake.covers,
+      );
+      f.drawShapedRun(
+        page.getGraphics(),
+        run,
+        text,
+        fontSize: 40,
+        x: 20,
+        y: 30,
+        rise: 2,
+      );
       final path = await savePdf(doc, 'marks.pdf');
       expect(qpdfCheck(path).$1, isTrue);
       expect(norm(pdftotext(path)), text);
@@ -225,76 +274,108 @@ print(f['maxp'].numGlyphs)
 
   test('mixed with Helvetica and pdf TtfFont in one document', () async {
     final doc = pw.Document();
-    final ttf = pw.TtfFont(fontBytes('NotoSans-Regular.ttf').buffer.asByteData());
-    final bn = TestShapedFont(fontBytes('NotoSansBengali-Regular.ttf'),
-        shaper: HbShaper('$fontsDir/NotoSansBengali-Regular.ttf').call);
-    doc.addPage(pw.Page(
-        build: (c) => pw.Column(children: [
-              pw.Text('Plain Helvetica text',
-                  style: pw.TextStyle(font: pw.Font.helvetica())),
-              pw.Text('TrueType from pdf', style: pw.TextStyle(font: ttf)),
-              pw.Text('আমি বাংলায় গান গাই', style: pw.TextStyle(font: bn)),
-              pw.Text('Helvetica again',
-                  style: pw.TextStyle(font: pw.Font.helvetica())),
-            ])));
+    final ttf = pw.TtfFont(
+      fontBytes('NotoSans-Regular.ttf').buffer.asByteData(),
+    );
+    final bn = TestShapedFont(
+      fontBytes('NotoSansBengali-Regular.ttf'),
+      shaper: HbShaper('$fontsDir/NotoSansBengali-Regular.ttf').call,
+    );
+    doc.addPage(
+      pw.Page(
+        build: (c) => pw.Column(
+          children: [
+            pw.Text(
+              'Plain Helvetica text',
+              style: pw.TextStyle(font: pw.Font.helvetica()),
+            ),
+            pw.Text('TrueType from pdf', style: pw.TextStyle(font: ttf)),
+            pw.Text('আমি বাংলায় গান গাই', style: pw.TextStyle(font: bn)),
+            pw.Text(
+              'Helvetica again',
+              style: pw.TextStyle(font: pw.Font.helvetica()),
+            ),
+          ],
+        ),
+      ),
+    );
     final path = await saveDoc(doc, 'mixed.pdf');
     expect(qpdfCheck(path).$1, isTrue);
     final fonts = pdffonts(path);
     expect(fonts.map((f) => f.$2), containsAll(['Type 1', 'CID TrueType']));
     final out = norm(pdftotext(path));
-    for (final t in ['Plain Helvetica text', 'TrueType from pdf',
-        'আমি বাংলায় গান গাই', 'Helvetica again']) {
+    for (final t in [
+      'Plain Helvetica text',
+      'TrueType from pdf',
+      'আমি বাংলায় গান গাই',
+      'Helvetica again',
+    ]) {
       expect(out, contains(t));
     }
     expect(noSpace(mutoolText(path)), contains('আমিবাংলায়গানগাই'));
   }, skip: skip);
 
-  test('multi-page document embeds one subset with the union of glyphs',
-      () async {
-    final bnBytes = fontBytes('NotoSansBengali-Regular.ttf');
-    final sh = HbShaper('$fontsDir/NotoSansBengali-Regular.ttf');
-    final font = TestShapedFont(bnBytes, shaper: sh.call);
-    const pages = ['আমি বাংলায় গান গাই', 'ক্ষমা করো', 'র্ক কি সেবা'];
-    final doc = pw.Document();
-    for (final t in pages) {
-      doc.addPage(pw.Page(
-          build: (c) =>
-              pw.Text(t, style: pw.TextStyle(font: font, fontSize: 24))));
-    }
-    final path = await saveDoc(doc, 'multipage.pdf');
-    expect(qpdfCheck(path).$1, isTrue);
-    expect(font.built, hasLength(1), reason: 'one PdfFont per document');
-    final fonts = pdffonts(path);
-    expect(fonts, hasLength(1));
-    final files = embeddedFontFiles(path);
-    expect(files, hasLength(1));
-    final sub = TrueTypeSubsetter(Sfnt.parse(files.single));
-    final orig = TrueTypeSubsetter(Sfnt.parse(bnBytes));
-    final space = sh(' ').glyphs.single;
-    for (final t in pages) {
-      for (final g in sh(t).glyphs.where((g) => g != space)) {
-        expect(sub.glyphData(g), isNotEmpty, reason: 'glyph $g of "$t"');
-        expect(sub.glyphData(g).sublist(0, orig.glyphData(g).length),
-            orig.glyphData(g));
+  test(
+    'multi-page document embeds one subset with the union of glyphs',
+    () async {
+      final bnBytes = fontBytes('NotoSansBengali-Regular.ttf');
+      final sh = HbShaper('$fontsDir/NotoSansBengali-Regular.ttf');
+      final font = TestShapedFont(bnBytes, shaper: sh.call);
+      const pages = ['আমি বাংলায় গান গাই', 'ক্ষমা করো', 'র্ক কি সেবা'];
+      final doc = pw.Document();
+      for (final t in pages) {
+        doc.addPage(
+          pw.Page(
+            build: (c) =>
+                pw.Text(t, style: pw.TextStyle(font: font, fontSize: 24)),
+          ),
+        );
       }
-    }
-    final out = norm(pdftotext(path));
-    for (final t in pages) {
-      expect(out, contains(t));
-    }
-  }, skip: skip);
+      final path = await saveDoc(doc, 'multipage.pdf');
+      expect(qpdfCheck(path).$1, isTrue);
+      expect(font.built, hasLength(1), reason: 'one PdfFont per document');
+      final fonts = pdffonts(path);
+      expect(fonts, hasLength(1));
+      final files = embeddedFontFiles(path);
+      expect(files, hasLength(1));
+      final sub = TrueTypeSubsetter(Sfnt.parse(files.single));
+      final orig = TrueTypeSubsetter(Sfnt.parse(bnBytes));
+      final space = sh(' ').glyphs.single;
+      for (final t in pages) {
+        for (final g in sh(t).glyphs.where((g) => g != space)) {
+          expect(sub.glyphData(g), isNotEmpty, reason: 'glyph $g of "$t"');
+          expect(
+            sub.glyphData(g).sublist(0, orig.glyphData(g).length),
+            orig.glyphData(g),
+          );
+        }
+      }
+      final out = norm(pdftotext(path));
+      for (final t in pages) {
+        expect(out, contains(t));
+      }
+    },
+    skip: skip,
+  );
 
   test('very long text (10k glyphs) across pages', () async {
-    final words = [for (var i = 0; i < 2000; i++) 'w${i.toString().padLeft(4, '0')}'];
+    final words = [
+      for (var i = 0; i < 2000; i++) 'w${i.toString().padLeft(4, '0')}',
+    ];
     final text = words.join(' '); // ~10k glyphs
     final font = TestShapedFont(fontBytes('NotoSans-Regular.ttf'));
     final doc = pw.Document();
-    doc.addPage(pw.MultiPage(
+    doc.addPage(
+      pw.MultiPage(
         build: (c) => [
-              for (var i = 0; i < words.length; i += 50)
-                pw.Text(words.sublist(i, i + 50).join(' '),
-                    style: pw.TextStyle(font: font)),
-            ]));
+          for (var i = 0; i < words.length; i += 50)
+            pw.Text(
+              words.sublist(i, i + 50).join(' '),
+              style: pw.TextStyle(font: font),
+            ),
+        ],
+      ),
+    );
     expect(text.length, greaterThan(9999));
     final path = await saveDoc(doc, 'long.pdf');
     expect(qpdfCheck(path).$1, isTrue);
@@ -307,14 +388,21 @@ print(f['maxp'].numGlyphs)
 
   test('empty strings and missing characters (.notdef)', () async {
     // Coverage claims everything, so pw.Text hands all text to this font.
-    final font = TestShapedFont(fontBytes('NotoSansBengali-Regular.ttf'),
-        coverage: (_) => true);
+    final font = TestShapedFont(
+      fontBytes('NotoSansBengali-Regular.ttf'),
+      coverage: (_) => true,
+    );
     final doc = pw.Document();
-    doc.addPage(pw.Page(
-        build: (c) => pw.Column(children: [
-              pw.Text('', style: pw.TextStyle(font: font)),
-              pw.Text('ক 中 😀 文', style: pw.TextStyle(font: font)),
-            ])));
+    doc.addPage(
+      pw.Page(
+        build: (c) => pw.Column(
+          children: [
+            pw.Text('', style: pw.TextStyle(font: font)),
+            pw.Text('ক 中 😀 文', style: pw.TextStyle(font: font)),
+          ],
+        ),
+      ),
+    );
     final path = await saveDoc(doc, 'notdef.pdf');
     expect(qpdfCheck(path).$1, isTrue);
     final built = font.built.single;
@@ -327,11 +415,20 @@ print(f['maxp'].numGlyphs)
     // An empty run through the low-level API.
     final d2 = PdfDocument();
     final page = PdfPage(d2);
-    final f = ShapedPdfFont(d2, loadSfnt('NotoSans-Regular.ttf'),
-        shaper: (t) => FakeShaper(loadSfnt('NotoSans-Regular.ttf'))(t),
-        coverage: (_) => true);
-    f.drawShapedRun(page.getGraphics(), FakeShaper(f.sfnt)(''), '',
-        fontSize: 12, x: 10, y: 10);
+    final f = ShapedPdfFont(
+      d2,
+      loadSfnt('NotoSans-Regular.ttf'),
+      shaper: (t) => FakeShaper(loadSfnt('NotoSans-Regular.ttf'))(t),
+      coverage: (_) => true,
+    );
+    f.drawShapedRun(
+      page.getGraphics(),
+      FakeShaper(f.sfnt)(''),
+      '',
+      fontSize: 12,
+      x: 10,
+      y: 10,
+    );
     final p2 = await savePdf(d2, 'empty.pdf');
     expect(qpdfCheck(p2).$1, isTrue);
   }, skip: skip);

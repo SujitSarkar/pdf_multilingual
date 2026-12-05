@@ -29,9 +29,9 @@ final class _HangulPlan {
   final int caltMask;
 }
 
-Object? _dataCreateHangul(ShapePlan plan) => _HangulPlan(
-    [for (final t in _hangulFeatures) plan.map.get1Mask(t)],
-    plan.map.get1Mask(_calt));
+Object? _dataCreateHangul(ShapePlan plan) => _HangulPlan([
+  for (final t in _hangulFeatures) plan.map.get1Mask(t),
+], plan.map.get1Mask(_calt));
 
 const int _lBase = 0x1100, _vBase = 0x1161, _tBase = 0x11A7;
 const int _lCount = 19, _vCount = 21, _tCount = 28;
@@ -43,9 +43,12 @@ bool _isCombiningL(int u) => u >= _lBase && u <= _lBase + _lCount - 1;
 bool _isCombiningV(int u) => u >= _vBase && u <= _vBase + _vCount - 1;
 bool _isCombiningT(int u) => u >= _tBase + 1 && u <= _tBase + _tCount - 1;
 bool _isCombinedS(int u) => u >= _sBase && u <= _sBase + _sCount - 1;
-bool _isL(int u) => (u >= 0x1100 && u <= 0x115F) || (u >= 0xA960 && u <= 0xA97C);
-bool _isV(int u) => (u >= 0x1160 && u <= 0x11A7) || (u >= 0xD7B0 && u <= 0xD7C6);
-bool _isT(int u) => (u >= 0x11A8 && u <= 0x11FF) || (u >= 0xD7CB && u <= 0xD7FB);
+bool _isL(int u) =>
+    (u >= 0x1100 && u <= 0x115F) || (u >= 0xA960 && u <= 0xA97C);
+bool _isV(int u) =>
+    (u >= 0x1160 && u <= 0x11A7) || (u >= 0xD7B0 && u <= 0xD7C6);
+bool _isT(int u) =>
+    (u >= 0x11A8 && u <= 0x11FF) || (u >= 0xD7CB && u <= 0xD7FB);
 bool _isHangulTone(int u) => u >= 0x302E && u <= 0x302F;
 
 bool _isZeroWidthChar(FontInstance font, int u) {
@@ -111,8 +114,11 @@ void _preprocessTextHangul(ShapePlan plan, Buffer buffer, FontInstance font) {
           }
         }
         buffer.unsafeToBreak(buffer.idx, buffer.idx + (t != 0 ? 3 : 2));
-        if (_isCombiningL(l) && _isCombiningV(v) && (t == 0 || _isCombiningT(t))) {
-          final s = _sBase + (l - _lBase) * _nCount + (v - _vBase) * _tCount + tindex;
+        if (_isCombiningL(l) &&
+            _isCombiningV(v) &&
+            (t == 0 || _isCombiningT(t))) {
+          final s =
+              _sBase + (l - _lBase) * _nCount + (v - _vBase) * _tCount + tindex;
           if (font.hasGlyph(s)) {
             buffer.replaceGlyphs(t != 0 ? 3 : 2, 1, [s]);
             end = start + 1;
@@ -157,7 +163,9 @@ void _preprocessTextHangul(ShapePlan plan, Buffer buffer, FontInstance font) {
       }
 
       if (!hasGlyph ||
-          (tindex == 0 && buffer.idx + 1 < count && _isT(buffer.cp[buffer.idx + 1]))) {
+          (tindex == 0 &&
+              buffer.idx + 1 < count &&
+              _isT(buffer.cp[buffer.idx + 1]))) {
         final decomposed = [_lBase + lindex, _vBase + vindex, _tBase + tindex];
         if (font.hasGlyph(decomposed[0]) &&
             font.hasGlyph(decomposed[1]) &&

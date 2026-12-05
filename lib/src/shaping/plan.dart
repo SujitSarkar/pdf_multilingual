@@ -13,7 +13,7 @@ int _t(String s) => tag4(s);
 /// `hb_ot_shape_planner_t`.
 final class ShapePlanner {
   ShapePlanner(this.face, this.direction, this.script, this.language)
-      : map = OtMapBuilder(face, direction, script, language) {
+    : map = OtMapBuilder(face, direction, script, language) {
     shaper = categorizeShaper(script, direction, map.chosenScript[0]);
     scriptZeroMarks = shaper.zeroWidthMarks != ZeroWidthMarks.none;
     scriptFallbackMarkPositioning = shaper.fallbackPosition;
@@ -31,7 +31,13 @@ final class ShapePlanner {
 
 /// `hb_ot_shape_plan_t`.
 final class ShapePlan {
-  ShapePlan._(this.face, this.direction, this.script, this.language, this.userFeatures);
+  ShapePlan._(
+    this.face,
+    this.direction,
+    this.script,
+    this.language,
+    this.userFeatures,
+  );
 
   final OtFont face;
   final Direction direction;
@@ -63,7 +69,7 @@ final class ShapePlan {
   bool applyFallbackKern = false;
 
   static const List<String> _commonFeatures = [
-    'abvm', 'blwm', 'ccmp', 'locl', 'mark', 'mkmk', 'rlig' //
+    'abvm', 'blwm', 'ccmp', 'locl', 'mark', 'mkmk', 'rlig', //
   ];
   static const List<int> _commonFlags = [
     FeatureFlags.global, FeatureFlags.global, FeatureFlags.global, //
@@ -71,7 +77,7 @@ final class ShapePlan {
     FeatureFlags.globalManualJoiners, FeatureFlags.global,
   ];
   static const List<String> _horizontalFeatures = [
-    'calt', 'clig', 'curs', 'dist', 'kern', 'liga', 'rclt' //
+    'calt', 'clig', 'curs', 'dist', 'kern', 'liga', 'rclt', //
   ];
   static const List<int> _horizontalFlags = [
     FeatureFlags.global, FeatureFlags.global, FeatureFlags.global, //
@@ -80,8 +86,14 @@ final class ShapePlan {
   ];
 
   /// Builds (or fetches from the face cache) a plan.
-  static ShapePlan create(OtFont face, Direction direction, int script,
-      String? language, List<Feature> features, List<int> coords) {
+  static ShapePlan create(
+    OtFont face,
+    Direction direction,
+    int script,
+    String? language,
+    List<Feature> features,
+    List<int> coords,
+  ) {
     final vi = [
       face.gsub.findVariationsIndex(coords, face.gdef.varStore),
       face.gpos.findVariationsIndex(coords, face.gdef.varStore),
@@ -108,7 +120,13 @@ final class ShapePlan {
     final k = key.toString();
     final cached = face.shapingCache[k];
     if (cached is ShapePlan) return cached;
-    final plan = ShapePlan._(face, direction, script, language, List.unmodifiable(features));
+    final plan = ShapePlan._(
+      face,
+      direction,
+      script,
+      language,
+      List.unmodifiable(features),
+    );
     plan._init(vi, coords);
     if (face.shapingCache.length > 256) face.shapingCache.clear();
     face.shapingCache[k] = plan;
@@ -164,13 +182,21 @@ final class ShapePlan {
     }
     if (userFeatures.isNotEmpty) map.isSimple = false;
     for (final f in userFeatures) {
-      map.addFeature(f.tag, f.isGlobal ? FeatureFlags.global : FeatureFlags.none, f.value);
+      map.addFeature(
+        f.tag,
+        f.isGlobal ? FeatureFlags.global : FeatureFlags.none,
+        f.value,
+      );
     }
     final of = planner.shaper.overrideFeatures;
     if (of != null) of(planner);
   }
 
-  void _compile(ShapePlanner planner, List<int> variationsIndex, List<int> coords) {
+  void _compile(
+    ShapePlanner planner,
+    List<int> variationsIndex,
+    List<int> coords,
+  ) {
     shaper = planner.shaper;
     planner.map.compile(map, variationsIndex, coords);
     fracMask = map.get1Mask(_t('frac'));
@@ -183,7 +209,8 @@ final class ShapePlan {
     kernMask = map.getMask(kernTag);
     requestedKerning = kernMask != 0;
     final hasGposKern = map.getFeatureIndex(1, kernTag) != 0xFFFF;
-    final disableGpos = shaper.gposTag != 0 && shaper.gposTag != map.chosenScript[1];
+    final disableGpos =
+        shaper.gposTag != 0 && shaper.gposTag != map.chosenScript[1];
 
     if (!face.gdef.hasGlyphClasses) fallbackGlyphClasses = true;
 
@@ -196,12 +223,13 @@ final class ShapePlan {
     }
     applyFallbackKern =
         planner.scriptFallbackMarkPositioning && !(applyGpos || applyKern);
-    zeroMarks = planner.scriptZeroMarks &&
-        (!applyKern || !face.kern.hasStateMachine);
+    zeroMarks =
+        planner.scriptZeroMarks && (!applyKern || !face.kern.hasStateMachine);
     hasGposMark = applyGpos && map.get1Mask(_t('mark')) != 0;
     adjustMarkPositioningWhenZeroing =
         !applyGpos && (!applyKern || !face.kern.hasCrossStream);
     fallbackMarkPositioning =
-        adjustMarkPositioningWhenZeroing && planner.scriptFallbackMarkPositioning;
+        adjustMarkPositioningWhenZeroing &&
+        planner.scriptFallbackMarkPositioning;
   }
 }

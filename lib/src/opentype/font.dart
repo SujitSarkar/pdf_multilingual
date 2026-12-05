@@ -46,8 +46,17 @@ final class VarAxis {
 
 /// Horizontal or vertical metrics accelerator (`hmtx`/`vmtx`).
 final class _Metrics {
-  _Metrics(this._r, int numLongMetrics, int numGlyphs, this.defaultAdvance,
-      this.varStore, this.advMap, this.lsbMap, this.vorgMap, this.hasVar) {
+  _Metrics(
+    this._r,
+    int numLongMetrics,
+    int numGlyphs,
+    this.defaultAdvance,
+    this.varStore,
+    this.advMap,
+    this.lsbMap,
+    this.vorgMap,
+    this.hasVar,
+  ) {
     var len = _r?.length ?? 0;
     if (len & 1 != 0) len--;
     var nlm = numLongMetrics;
@@ -103,9 +112,9 @@ final class OtFont {
   /// Parses [bytes] (a TrueType/OpenType font or collection; [index] picks
   /// the face). Throws [FontFormatException] on malformed headers.
   OtFont(Uint8List bytes, {int index = 0})
-      : sfnt = _isResourceFork(bytes)
-            ? Sfnt.parse(_resourceForkFace(bytes, index))
-            : Sfnt.parse(bytes, index: index) {
+    : sfnt = _isResourceFork(bytes)
+          ? Sfnt.parse(_resourceForkFace(bytes, index))
+          : Sfnt.parse(bytes, index: index) {
     final head = sfnt.table('head');
     var upem = 1000;
     if (head != null && head.length >= 54) {
@@ -205,18 +214,34 @@ final class OtFont {
     final hvar = sfnt.table('HVAR');
     final hvarOk = hvar != null && hvar.length >= 20 && hvar.u16(0) == 1;
     final h = hvarOk ? hvar : null;
-    return _Metrics(sfnt.table('hmtx'), _hhea?.u16(34) ?? 0, numGlyphs,
-        unitsPerEm ~/ 2, _varStoreOf(h), _mapOf(h, 8) ?? DeltaSetIndexMap.identity,
-        _mapOf(h, 12), null, h != null);
+    return _Metrics(
+      sfnt.table('hmtx'),
+      _hhea?.u16(34) ?? 0,
+      numGlyphs,
+      unitsPerEm ~/ 2,
+      _varStoreOf(h),
+      _mapOf(h, 8) ?? DeltaSetIndexMap.identity,
+      _mapOf(h, 12),
+      null,
+      h != null,
+    );
   }();
 
   late final _Metrics _vmtx = () {
     final vvar = sfnt.table('VVAR');
     final ok = vvar != null && vvar.length >= 24 && vvar.u16(0) == 1;
     final v = ok ? vvar : null;
-    return _Metrics(sfnt.table('vmtx'), _vhea?.u16(34) ?? 0, numGlyphs,
-        unitsPerEm, _varStoreOf(v), _mapOf(v, 8) ?? DeltaSetIndexMap.identity,
-        _mapOf(v, 12), _mapOf(v, 20), v != null);
+    return _Metrics(
+      sfnt.table('vmtx'),
+      _vhea?.u16(34) ?? 0,
+      numGlyphs,
+      unitsPerEm,
+      _varStoreOf(v),
+      _mapOf(v, 8) ?? DeltaSetIndexMap.identity,
+      _mapOf(v, 12),
+      _mapOf(v, 20),
+      v != null,
+    );
   }();
 
   bool get hasVerticalMetrics => _vmtx.hasData;
@@ -235,12 +260,15 @@ final class OtFont {
     try {
       if (m.hasVar) {
         // hmtx::get_advance_with_var_unscaled: clamped to unsigned.
-        final v = m.advanceWithoutVar(glyph) +
+        final v =
+            m.advanceWithoutVar(glyph) +
             roundf(m.varStore.getDelta(m.advMap.map(glyph), coords));
         return v < 0 ? 0 : v;
       }
       final g = glyf;
-      if (g != null && g.hasGvar) return g.advanceWithVar(glyph, coords, vertical, this);
+      if (g != null && g.hasGvar) {
+        return g.advanceWithVar(glyph, coords, vertical, this);
+      }
       return m.advanceWithoutVar(glyph);
     } on FontFormatException {
       return 0;
@@ -359,8 +387,12 @@ final class OtFont {
     return null;
   }
 
-  static const int _tHasc = 0x68617363, _tHdsc = 0x68647363, _tHlgp = 0x686C6770;
-  static const int _tVasc = 0x76617363, _tVdsc = 0x76647363, _tVlgp = 0x766C6770;
+  static const int _tHasc = 0x68617363,
+      _tHdsc = 0x68647363,
+      _tHlgp = 0x686C6770;
+  static const int _tVasc = 0x76617363,
+      _tVdsc = 0x76647363,
+      _tVlgp = 0x766C6770;
 
   late final (FontReader, ItemVariationStore, int, int)? _mvar = () {
     final r = sfnt.table('MVAR');
@@ -415,10 +447,11 @@ final class OtFont {
       return [
         for (var i = 0; i < count; i++)
           VarAxis(
-              r.u32(axesOff + i * size),
-              r.fixed(axesOff + i * size + 4),
-              r.fixed(axesOff + i * size + 8),
-              r.fixed(axesOff + i * size + 12))
+            r.u32(axesOff + i * size),
+            r.fixed(axesOff + i * size + 4),
+            r.fixed(axesOff + i * size + 8),
+            r.fixed(axesOff + i * size + 12),
+          ),
       ];
     } on FontFormatException {
       return const <VarAxis>[];
@@ -439,7 +472,8 @@ final class OtFont {
     }
     // hb_ot_var_normalize_coords: 16.16, avar, then round to 2.14.
     final coords = [
-      for (var i = 0; i < ax.length; i++) roundf(f32(ax[i].normalize(design[i]) * 65536.0))
+      for (var i = 0; i < ax.length; i++)
+        roundf(f32(ax[i].normalize(design[i]) * 65536.0)),
     ];
     _avarMap16(coords);
     for (var i = 0; i < coords.length; i++) {
@@ -470,8 +504,12 @@ final class OtFont {
       if (major < 2) return;
       final mapOff = r.u32(o);
       final storeOff = r.u32(o + 4);
-      final map = mapOff == 0 ? DeltaSetIndexMap.identity : DeltaSetIndexMap.parse(r, mapOff);
-      final store = storeOff == 0 ? ItemVariationStore.empty : ItemVariationStore.parse(r, storeOff);
+      final map = mapOff == 0
+          ? DeltaSetIndexMap.identity
+          : DeltaSetIndexMap.parse(r, mapOff);
+      final store = storeOff == 0
+          ? ItemVariationStore.empty
+          : ItemVariationStore.parse(r, storeOff);
       final coords214 = [for (final c in coords) roundf(f32(c / 4.0))];
       final out = List<int>.filled(coords.length, 0);
       for (var i = 0; i < coords.length; i++) {
@@ -543,16 +581,27 @@ final class OtFont {
   /// Glyph extents scaled by the given multipliers (HB `x_multf`,
   /// `y_multf`), as `hb_font_get_glyph_extents` with the OT font functions
   /// computes them; null if the glyph has no outline data.
-  GlyphExtents? glyphExtents(int glyph, List<int> coords, double xMultf, double yMultf) {
+  GlyphExtents? glyphExtents(
+    int glyph,
+    List<int> coords,
+    double xMultf,
+    double yMultf,
+  ) {
     final g = glyf;
     if (g != null && coords.any((c) => c != 0)) {
       // get_extents_at with coordinates: bounds of the varied outline.
       final b = g.boundsWithVar(glyph, coords, this);
       if (b == null) return null;
       final (minX, minY, maxX, maxY) = b;
-      if (minX == 0 && minY == 0 && maxX == 0 && maxY == 0) return GlyphExtents(0, 0, 0, 0);
-      return roundGlyphExtents(f32(minX * xMultf), f32(maxY * yMultf),
-          f32(maxX * xMultf), f32(minY * yMultf));
+      if (minX == 0 && minY == 0 && maxX == 0 && maxY == 0) {
+        return GlyphExtents(0, 0, 0, 0);
+      }
+      return roundGlyphExtents(
+        f32(minX * xMultf),
+        f32(maxY * yMultf),
+        f32(maxX * xMultf),
+        f32(minY * yMultf),
+      );
     }
     if (g != null) {
       final e = g.extents(glyph, coords, this);
@@ -572,14 +621,23 @@ final class OtFont {
       final b = c.bounds(glyph, coords);
       if (b == null) return null;
       final (minX, minY, maxX, maxY) = b;
-      return roundGlyphExtents(f32(minX * xMultf), f32(maxY * yMultf),
-          f32(maxX * xMultf), f32(minY * yMultf));
+      return roundGlyphExtents(
+        f32(minX * xMultf),
+        f32(maxY * yMultf),
+        f32(maxX * xMultf),
+        f32(minY * yMultf),
+      );
     }
     return null;
   }
 
   /// `hb_font_t::round_glyph_extents`: rounds outward.
-  static GlyphExtents roundGlyphExtents(double x1, double y1, double x2, double y2) {
+  static GlyphExtents roundGlyphExtents(
+    double x1,
+    double y1,
+    double x2,
+    double y2,
+  ) {
     int clamp(num v) {
       if (v.isNaN) return 0;
       if (v > 0x7FFFFFFF) return 0x7FFFFFFF;
@@ -602,7 +660,11 @@ final class OtFont {
 
 /// Whether [bytes] is a Mac resource-fork font suitcase (`.dfont`).
 bool _isResourceFork(Uint8List bytes) =>
-    bytes.length >= 16 && bytes[0] == 0 && bytes[1] == 0 && bytes[2] == 1 && bytes[3] == 0;
+    bytes.length >= 16 &&
+    bytes[0] == 0 &&
+    bytes[1] == 0 &&
+    bytes[2] == 1 &&
+    bytes[3] == 0;
 
 /// The bytes of the [index]th `sfnt` resource of a resource fork
 /// (`OT::ResourceForkHeader::get_face`, hb-open-file.hh).
@@ -623,7 +685,9 @@ Uint8List _resourceForkFace(Uint8List bytes, int index) {
       final ref = refList + 12 * i;
       final data = dataOff + r.u24(ref + 5);
       final len = r.u32(data);
-      if (data + 4 + len > bytes.length) throw FontFormatException('dfont resource');
+      if (data + 4 + len > bytes.length) {
+        throw FontFormatException('dfont resource');
+      }
       return Uint8List.sublistView(bytes, data + 4, data + 4 + len);
     }
   }

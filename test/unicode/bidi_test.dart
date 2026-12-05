@@ -46,15 +46,16 @@ void main() {
       if (line.startsWith('@')) continue;
       final parts = line.split(';');
       final classes = Uint8List.fromList([
-        for (final n in parts[0].trim().split(RegExp(r'\s+')))
-          classByName[n]!,
+        for (final n in parts[0].trim().split(RegExp(r'\s+'))) classByName[n]!,
       ]);
       final bits = int.parse(parts[1].trim(), radix: 16);
       for (final (bit, pl) in [(1, -1), (2, 0), (4, 1)]) {
         if (bits & bit == 0) continue;
         total++;
-        final (paraLevel, lv) =
-            BidiResolver.resolveClasses(classes, paragraphLevel: pl);
+        final (paraLevel, lv) = BidiResolver.resolveClasses(
+          classes,
+          paragraphLevel: pl,
+        );
         BidiResolver.applyL1(classes, lv, paraLevel);
         final got = [
           for (var i = 0; i < lv.length; i++)
@@ -65,9 +66,11 @@ void main() {
             order.join(' ') == reorder.join(' ')) {
           pass++;
         } else if (failures.length < 20) {
-          failures.add('$line (para $pl): levels ${got.join(' ')} '
-              'want ${levels.join(' ')}; order ${order.join(' ')} '
-              'want ${reorder.join(' ')}');
+          failures.add(
+            '$line (para $pl): levels ${got.join(' ')} '
+            'want ${levels.join(' ')}; order ${order.join(' ')} '
+            'want ${reorder.join(' ')}',
+          );
         }
       }
     }
@@ -86,7 +89,8 @@ void main() {
       if (line.isEmpty || line.startsWith('#')) continue;
       final f = line.split(';');
       final cps = [
-        for (final h in f[0].trim().split(RegExp(r'\s+'))) int.parse(h, radix: 16),
+        for (final h in f[0].trim().split(RegExp(r'\s+')))
+          int.parse(h, radix: 16),
       ];
       final dir = int.parse(f[1]);
       final wantPara = int.parse(f[2]);
@@ -94,7 +98,10 @@ void main() {
       final wantOrder = f[4].trim();
       total++;
       final text = String.fromCharCodes(cps);
-      final para = BidiParagraph.resolve(text, baseLevel: dir == 2 ? null : dir);
+      final para = BidiParagraph.resolve(
+        text,
+        baseLevel: dir == 2 ? null : dir,
+      );
       final unitLevels = para.lineLevels(0, text.length);
       // Code point index of each UTF-16 unit.
       final cpOfUnit = <int>[];

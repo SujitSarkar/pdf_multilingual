@@ -5,8 +5,15 @@ import 'reader.dart';
 
 /// One subtable of a legacy `kern` table.
 final class KernSubtable {
-  KernSubtable(this._r, this._o, this.format, this.horizontal, this.crossStream,
-      this.variation, this._headerSize);
+  KernSubtable(
+    this._r,
+    this._o,
+    this.format,
+    this.horizontal,
+    this.crossStream,
+    this.variation,
+    this._headerSize,
+  );
 
   final FontReader _r;
   final int _o;
@@ -101,7 +108,12 @@ final class KernSubtable {
 
 /// A legacy `kern` table (OpenType version 0 or Apple version 1).
 final class KernTable {
-  KernTable._(this.subtables, this.hasData, this.hasStateMachine, this.hasCrossStream);
+  KernTable._(
+    this.subtables,
+    this.hasData,
+    this.hasStateMachine,
+    this.hasCrossStream,
+  );
 
   static final KernTable empty = KernTable._(const [], false, false, false);
 
@@ -125,11 +137,25 @@ final class KernTable {
           }
           if (format == 1) hasSm = true;
           if (coverage & 0x04 != 0) hasCs = true;
-          subs.add(KernSubtable(r, o, format, coverage & 0x01 != 0,
-              coverage & 0x04 != 0, false, 6));
+          subs.add(
+            KernSubtable(
+              r,
+              o,
+              format,
+              coverage & 0x01 != 0,
+              coverage & 0x04 != 0,
+              false,
+              6,
+            ),
+          );
           o += length;
         }
-        return KernTable._(subs, r.u32(0) != 0 || subs.isNotEmpty, hasSm, hasCs);
+        return KernTable._(
+          subs,
+          r.u32(0) != 0 || subs.isNotEmpty,
+          hasSm,
+          hasCs,
+        );
       } else if (major == 1 && r.u16(2) == 0) {
         final count = r.u32(4);
         var o = 8;
@@ -143,8 +169,17 @@ final class KernTable {
           }
           if (format == 1) hasSm = true;
           if (coverage & 0x40 != 0) hasCs = true;
-          subs.add(KernSubtable(r, o, format, coverage & 0x80 == 0,
-              coverage & 0x40 != 0, coverage & 0x20 != 0, 8));
+          subs.add(
+            KernSubtable(
+              r,
+              o,
+              format,
+              coverage & 0x80 == 0,
+              coverage & 0x40 != 0,
+              coverage & 0x20 != 0,
+              8,
+            ),
+          );
           o += length;
         }
         return KernTable._(subs, true, hasSm, hasCs);

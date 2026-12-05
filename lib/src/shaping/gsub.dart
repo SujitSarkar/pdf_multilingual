@@ -45,7 +45,10 @@ Subtable? _parseSingle(FontReader r, int o) {
       return SingleSubst1(Coverage.parse(r, o + r.u16(o + 2)), r.u16(o + 4));
     case 2:
       final n = r.u16(o + 4);
-      return SingleSubst2(Coverage.parse(r, o + r.u16(o + 2)), _u16s(r, o + 6, n));
+      return SingleSubst2(
+        Coverage.parse(r, o + r.u16(o + 2)),
+        _u16s(r, o + 6, n),
+      );
     default:
       return null;
   }
@@ -102,7 +105,10 @@ List<Uint16List?> _parseSeqs(FontReader r, int o, int countAt) {
 
 Subtable? _parseMultiple(FontReader r, int o) {
   if (r.u16(o) != 1) return null;
-  return MultipleSubst(Coverage.parse(r, o + r.u16(o + 2)), _parseSeqs(r, o, o + 4));
+  return MultipleSubst(
+    Coverage.parse(r, o + r.u16(o + 2)),
+    _parseSeqs(r, o, o + 4),
+  );
 }
 
 final class MultipleSubst extends Subtable {
@@ -140,7 +146,10 @@ final class MultipleSubst extends Subtable {
 
 Subtable? _parseAlternate(FontReader r, int o) {
   if (r.u16(o) != 1) return null;
-  return AlternateSubst(Coverage.parse(r, o + r.u16(o + 2)), _parseSeqs(r, o, o + 4));
+  return AlternateSubst(
+    Coverage.parse(r, o + r.u16(o + 2)),
+    _parseSeqs(r, o, o + 4),
+  );
 }
 
 final class AlternateSubst extends Subtable {
@@ -296,7 +305,9 @@ Subtable? _parseReverseChain(FontReader r, int o) {
   var p = o + 4;
   List<Coverage> covs(int n, int at) {
     if (!r.inRange(at, 2 * n)) throw FontFormatException('coverage array');
-    return [for (var i = 0; i < n; i++) Coverage.parse(r, o + r.u16(at + 2 * i))];
+    return [
+      for (var i = 0; i < n; i++) Coverage.parse(r, o + r.u16(at + 2 * i)),
+    ];
   }
 
   final bc = r.u16(p);
@@ -311,9 +322,13 @@ Subtable? _parseReverseChain(FontReader r, int o) {
 }
 
 final class ReverseChainSingleSubst extends Subtable {
-  ReverseChainSingleSubst(this.coverage, this.backtrack, this.lookahead, this.substitute)
-      : _bIdx = List<int>.generate(backtrack.length, (i) => i),
-        _lIdx = List<int>.generate(lookahead.length, (i) => i);
+  ReverseChainSingleSubst(
+    this.coverage,
+    this.backtrack,
+    this.lookahead,
+    this.substitute,
+  ) : _bIdx = List<int>.generate(backtrack.length, (i) => i),
+      _lIdx = List<int>.generate(lookahead.length, (i) => i);
   @override
   final Coverage coverage;
   final List<Coverage> backtrack;
@@ -329,13 +344,24 @@ final class ReverseChainSingleSubst extends Subtable {
     if (index == notCovered) return false;
     if (c.nestingLevelLeft != Buffer.maxNestingLevel) return false;
     if (index >= substitute.length) return false;
-    final (bt, startIndex) =
-        matchBacktrack(c, backtrack.length, _bIdx, 0, Matcher.cov(backtrack));
+    final (bt, startIndex) = matchBacktrack(
+      c,
+      backtrack.length,
+      _bIdx,
+      0,
+      Matcher.cov(backtrack),
+    );
     var endIndex = 0;
     var ok = bt;
     if (ok) {
       final (la, e) = matchLookahead(
-          c, lookahead.length, _lIdx, 0, Matcher.cov(lookahead), buffer.idx + 1);
+        c,
+        lookahead.length,
+        _lIdx,
+        0,
+        Matcher.cov(lookahead),
+        buffer.idx + 1,
+      );
       endIndex = e;
       ok = la;
     }

@@ -17,19 +17,19 @@ enum Direction {
   bool get isForward => !isBackward;
 
   Direction get reverse => switch (this) {
-        ltr => rtl,
-        rtl => ltr,
-        ttb => btt,
-        btt => ttb,
-      };
+    ltr => rtl,
+    rtl => ltr,
+    ttb => btt,
+    btt => ttb,
+  };
 
   static Direction? parse(String s) => switch (s.toLowerCase()) {
-        'ltr' || 'l' => ltr,
-        'rtl' || 'r' => rtl,
-        'ttb' || 't' => ttb,
-        'btt' || 'b' => btt,
-        _ => null,
-      };
+    'ltr' || 'l' => ltr,
+    'rtl' || 'r' => rtl,
+    'ttb' || 't' => ttb,
+    'btt' || 'b' => btt,
+    _ => null,
+  };
 }
 
 /// An OpenType feature setting, optionally limited to a cluster range.
@@ -37,7 +37,12 @@ enum Direction {
 /// [start]/[end] are indices into the shaped text (code point units for
 /// shaping APIs that take code points, UTF-16 units for string APIs).
 final class Feature {
-  const Feature(this.tag, [this.value = 1, this.start = 0, this.end = globalEnd]);
+  const Feature(
+    this.tag, [
+    this.value = 1,
+    this.start = 0,
+    this.end = globalEnd,
+  ]);
 
   /// Parses HarfBuzz feature syntax: `kern`, `-kern`, `+liga`, `aalt=2`,
   /// `kern[3:5]=0`, `liga[2:]`.
@@ -96,7 +101,8 @@ final class Feature {
   bool get isGlobal => start == 0 && end == globalEnd;
 
   @override
-  String toString() => '${tagToString(tag)}=$value'
+  String toString() =>
+      '${tagToString(tag)}=$value'
       '${isGlobal ? '' : '[$start:${end == globalEnd ? '' : end}]'}';
 }
 
@@ -107,8 +113,10 @@ final class Variation {
   factory Variation.parse(String s) {
     final eq = s.indexOf('=');
     if (eq < 0) throw FormatException('invalid variation "$s"');
-    return Variation(tagFromString(s.substring(0, eq).trim()),
-        double.parse(s.substring(eq + 1).trim()));
+    return Variation(
+      tagFromString(s.substring(0, eq).trim()),
+      double.parse(s.substring(eq + 1).trim()),
+    );
   }
 
   final int tag;
@@ -134,15 +142,15 @@ final class ShapedRun {
 
   /// An empty run.
   factory ShapedRun.empty(int unitsPerEm, Direction direction) => ShapedRun(
-        glyphs: Uint32List(0),
-        clusters: Uint32List(0),
-        xAdvances: Int32List(0),
-        yAdvances: Int32List(0),
-        xOffsets: Int32List(0),
-        yOffsets: Int32List(0),
-        unitsPerEm: unitsPerEm,
-        direction: direction,
-      );
+    glyphs: Uint32List(0),
+    clusters: Uint32List(0),
+    xAdvances: Int32List(0),
+    yAdvances: Int32List(0),
+    xOffsets: Int32List(0),
+    yOffsets: Int32List(0),
+    unitsPerEm: unitsPerEm,
+    direction: direction,
+  );
 
   /// Glyph IDs.
   final Uint32List glyphs;

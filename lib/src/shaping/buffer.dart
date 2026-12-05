@@ -48,7 +48,8 @@ abstract final class ClusterLevel {
   static const int characters = 2;
   static const int graphemes = 3;
 
-  static bool isMonotone(int l) => l == monotoneGraphemes || l == monotoneCharacters;
+  static bool isMonotone(int l) =>
+      l == monotoneGraphemes || l == monotoneCharacters;
   static bool isGraphemes(int l) => l == monotoneGraphemes || l == graphemes;
   static bool isCharacters(int l) => l == monotoneCharacters || l == characters;
 }
@@ -255,7 +256,8 @@ final class Buffer {
     return true;
   }
 
-  bool ensure(int size) => (size == 0 || size < allocated) ? true : _enlarge(size);
+  bool ensure(int size) =>
+      (size == 0 || size < allocated) ? true : _enlarge(size);
 
   // ---- Lifecycle ------------------------------------------------------------
 
@@ -311,7 +313,8 @@ final class Buffer {
   // ---- Var accessors ---------------------------------------------------------
 
   int glyphProps(int i) => var1[i] & 0xFFFF;
-  void setGlyphProps(int i, int v) => var1[i] = (var1[i] & 0xFFFF0000) | (v & 0xFFFF);
+  void setGlyphProps(int i, int v) =>
+      var1[i] = (var1[i] & 0xFFFF0000) | (v & 0xFFFF);
   int ligProps(int i) => (var1[i] >> 16) & 0xFF;
   void setLigProps(int i, int v) =>
       var1[i] = (var1[i] & 0xFF00FFFF) | ((v & 0xFF) << 16);
@@ -343,8 +346,8 @@ final class Buffer {
   // ---- Glyph info helpers (hb-ot-layout.hh) ----------------------------------
 
   int generalCategory(int i) => var2[i] & UProps.maskGenCat;
-  void setGeneralCategory(int i, int gc) =>
-      var2[i] = (var2[i] & 0xFFFF0000) | gc | (var2[i] & (0xFF & ~UProps.maskGenCat));
+  void setGeneralCategory(int i, int gc) => var2[i] =
+      (var2[i] & 0xFFFF0000) | gc | (var2[i] & (0xFF & ~UProps.maskGenCat));
   bool isUnicodeMark(int i) => Gc.isMark(var2[i] & UProps.maskGenCat);
   void setModifiedCombiningClass(int i, int c) {
     if (!isUnicodeMark(i)) return;
@@ -373,6 +376,7 @@ final class Buffer {
   void clearDefaultIgnorable(int i) => var2[i] &= ~UProps.maskIgnorable;
   bool isHidden(int i) => (var2[i] & UProps.maskHidden) != 0;
   void unhide(int i) => var2[i] &= ~UProps.maskHidden;
+
   /// `_hb_glyph_info_set_continuation` (also flags the buffer).
   void setContinuation(int i) {
     scratchFlags |= ScratchFlags.hasContinuations;
@@ -389,7 +393,11 @@ final class Buffer {
   void rotateOutRight(int start, int end) {
     if (end - start < 2) return;
     final l = end - 1;
-    final tCp = oCp[l], tM = oMask[l], tC = oCluster[l], t1 = oVar1[l], t2 = oVar2[l];
+    final tCp = oCp[l],
+        tM = oMask[l],
+        tC = oCluster[l],
+        t1 = oVar1[l],
+        t2 = oVar2[l];
     for (var k = l; k > start; k--) {
       oCp[k] = oCp[k - 1];
       oMask[k] = oMask[k - 1];
@@ -403,13 +411,16 @@ final class Buffer {
     oVar1[start] = t1;
     oVar2[start] = t2;
   }
+
   void resetContinuation(int i) => var2[i] &= ~UProps.maskContinuation;
   bool isContinuation(int i) => (var2[i] & UProps.maskContinuation) != 0;
   bool isUnicodeFormat(int i) => generalCategory(i) == Gc.format;
-  bool isZwnj(int i) => isUnicodeFormat(i) && (var2[i] & UProps.maskCfZwnj) != 0;
+  bool isZwnj(int i) =>
+      isUnicodeFormat(i) && (var2[i] & UProps.maskCfZwnj) != 0;
   bool isZwj(int i) => isUnicodeFormat(i) && (var2[i] & UProps.maskCfZwj) != 0;
   bool isJoiner(int i) =>
-      isUnicodeFormat(i) && (var2[i] & (UProps.maskCfZwnj | UProps.maskCfZwj)) != 0;
+      isUnicodeFormat(i) &&
+      (var2[i] & (UProps.maskCfZwnj | UProps.maskCfZwj)) != 0;
   void flipJoiners(int i) {
     if (!isUnicodeFormat(i)) return;
     var2[i] ^= UProps.maskCfZwnj | UProps.maskCfZwj;
@@ -421,14 +432,15 @@ final class Buffer {
       setLigProps(i, (ligId << 5) | isLigBase | (numComps & 0x0F));
   void setLigPropsForMark(int i, int ligId, int comp) =>
       setLigProps(i, (ligId << 5) | (comp & 0x0F));
-  void setLigPropsForComponent(int i, int comp) => setLigPropsForMark(i, 0, comp);
+  void setLigPropsForComponent(int i, int comp) =>
+      setLigPropsForMark(i, 0, comp);
   int ligId(int i) => ligProps(i) >> 5;
   bool _ligatedInternal(int i) => (ligProps(i) & isLigBase) != 0;
   int ligComp(int i) => _ligatedInternal(i) ? 0 : ligProps(i) & 0x0F;
   int ligNumComps(int i) =>
       ((glyphProps(i) & GlyphProps.ligature) != 0 && _ligatedInternal(i))
-          ? ligProps(i) & 0x0F
-          : 1;
+      ? ligProps(i) & 0x0F
+      : 1;
 
   /// `_hb_glyph_info_get_lig_num_comps_in_ligation`.
   int ligNumCompsInLigation(int i) =>
@@ -762,7 +774,8 @@ final class Buffer {
     cl[i] = c;
   }
 
-  void setClusterInfo(int i, int c, [int m = 0]) => _setCluster(cluster, mask, i, c, m);
+  void setClusterInfo(int i, int c, [int m = 0]) =>
+      _setCluster(cluster, mask, i, c, m);
 
   void mergeClusters(int start, int end) {
     if (end - start < 2) return;
@@ -934,7 +947,13 @@ final class Buffer {
   }
 
   void _setGlyphFlagsInfos(
-      Uint32List cl, Uint32List ms, int start, int end, int c, int m) {
+    Uint32List cl,
+    Uint32List ms,
+    int start,
+    int end,
+    int c,
+    int m,
+  ) {
     if (start == end) return;
     maxOps -= end - start;
     if (maxOps < 0) successful = false;
@@ -991,12 +1010,23 @@ final class Buffer {
   void unsafeToBreakInOutbuffer(int start, int end) {
     if (end - start < 2) return;
     final c = _findMinCluster(oCluster, start, end);
-    _setGlyphFlagsInfos(oCluster, oMask, start, end, c,
-        GlyphFlags.unsafeToBreak | GlyphFlags.unsafeToConcat);
+    _setGlyphFlagsInfos(
+      oCluster,
+      oMask,
+      start,
+      end,
+      c,
+      GlyphFlags.unsafeToBreak | GlyphFlags.unsafeToConcat,
+    );
   }
 
   void unsafeToBreak([int start = 0, int end = 0x7FFFFFFF]) => _setGlyphFlags(
-      GlyphFlags.unsafeToBreak | GlyphFlags.unsafeToConcat, start, end, true, false);
+    GlyphFlags.unsafeToBreak | GlyphFlags.unsafeToConcat,
+    start,
+    end,
+    true,
+    false,
+  );
 
   void safeToInsertTatweel([int start = 0, int end = 0x7FFFFFFF]) {
     if (flags & BufferFlags.produceSafeToInsertTatweel == 0) {
@@ -1012,8 +1042,13 @@ final class Buffer {
   }
 
   void unsafeToBreakFromOutbuffer([int start = 0, int end = 0x7FFFFFFF]) =>
-      _setGlyphFlags(GlyphFlags.unsafeToBreak | GlyphFlags.unsafeToConcat, start,
-          end, true, true);
+      _setGlyphFlags(
+        GlyphFlags.unsafeToBreak | GlyphFlags.unsafeToConcat,
+        start,
+        end,
+        true,
+        true,
+      );
 
   void unsafeToConcatFromOutbuffer([int start = 0, int end = 0x7FFFFFFF]) {
     if (flags & BufferFlags.produceUnsafeToConcat == 0) return;
@@ -1076,7 +1111,8 @@ final class Buffer {
     reverse();
   }
 
-  void reverseClusters() => reverseGroups((a, b) => cluster[a] == cluster[b], false);
+  void reverseClusters() =>
+      reverseGroups((a, b) => cluster[a] == cluster[b], false);
 
   int groupEnd(int start, bool Function(int a, int b) group) {
     while (++start < len && group(start - 1, start)) {}
@@ -1102,7 +1138,11 @@ final class Buffer {
       }
       if (i == j) continue;
       mergeClusters(j, i + 1);
-      final tCp = cp[i], tM = mask[i], tC = cluster[i], t1 = var1[i], t2 = var2[i];
+      final tCp = cp[i],
+          tM = mask[i],
+          tC = cluster[i],
+          t1 = var1[i],
+          t2 = var2[i];
       for (var k = i; k > j; k--) {
         cp[k] = cp[k - 1];
         mask[k] = mask[k - 1];

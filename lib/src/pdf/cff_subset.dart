@@ -2,6 +2,7 @@
 
 import 'dart:typed_data';
 
+import '../opentype/cff.dart';
 import '../opentype/reader.dart';
 import 'byte_writer.dart';
 
@@ -25,10 +26,9 @@ import 'byte_writer.dart';
 /// 5-byte integers); `Encoding`, `UniqueID` and `XUID` are dropped. Global
 /// and local subroutines, Private DICTs and the String INDEX are kept
 /// verbatim.
-///
-/// Known limit: glyphs referenced through the deprecated `seac` form of
-/// `endchar` (accented characters built from StandardEncoding components)
-/// don't pull in their components.
+/// Glyphs drawn with the deprecated `seac` form of `endchar` (accented
+/// characters built from two StandardEncoding components) keep their base
+/// and accent glyphs too.
 final class CffSubsetter {
   CffSubsetter(this.cff) : _r = FontReader(ByteData.sublistView(cff)) {
     if (_r.u8(0) != 1) {
@@ -80,6 +80,18 @@ final class CffSubsetter {
     final keep = <int>{0};
     for (final g in glyphs) {
       if (g >= 0 && g < numGlyphs) keep.add(g);
+    }
+    if (!isCidKeyed) {
+      // seac components (a seac glyph cannot itself be a component).
+      final outlines = Cff.parse(_r, false, numGlyphs);
+      for (final g in keep.toList()) {
+        final c = outlines.seacComponents(g);
+        if (c != null) {
+          keep
+            ..add(c.$1)
+            ..add(c.$2);
+        }
+      }
     }
     var maxGid = 0;
     for (final g in keep) {

@@ -25,7 +25,10 @@ bool hasTool(String tool) {
 
 /// A reason to skip, or null when all [tools] are installed.
 String? skipUnless(List<String> tools) {
-  final missing = [for (final t in tools) if (!hasTool(t)) t];
+  final missing = [
+    for (final t in tools)
+      if (!hasTool(t)) t,
+  ];
   return missing.isEmpty ? null : 'missing tools: ${missing.join(', ')}';
 }
 
@@ -37,8 +40,12 @@ String writeTemp(String name, List<int> bytes) {
 }
 
 ProcessResult runTool(String exe, List<String> args) {
-  final r = Process.runSync(exe, args,
-      stdoutEncoding: utf8, stderrEncoding: utf8);
+  final r = Process.runSync(
+    exe,
+    args,
+    stdoutEncoding: utf8,
+    stderrEncoding: utf8,
+  );
   return r;
 }
 
@@ -127,8 +134,16 @@ List<(String, String, bool)> pdffonts(String path) {
 double inkRatio(String path, {int page = 1, int dpi = 50}) {
   final out = '${_tmp.path}/render_${DateTime.now().microsecondsSinceEpoch}';
   final r = runTool('pdftoppm', [
-    '-gray', '-r', '$dpi', '-f', '$page', '-l', '$page', '-singlefile',
-    path, out
+    '-gray',
+    '-r',
+    '$dpi',
+    '-f',
+    '$page',
+    '-l',
+    '$page',
+    '-singlefile',
+    path,
+    out,
   ]);
   if (r.exitCode != 0) throw StateError('pdftoppm: ${r.stderr}');
   return _pgmInk(File('$out.pgm').readAsBytesSync());
@@ -137,8 +152,18 @@ double inkRatio(String path, {int page = 1, int dpi = 50}) {
 /// Renders page [page] with mupdf; returns the fraction of non-white pixels.
 double mutoolInkRatio(String path, {int page = 1, int dpi = 50}) {
   final out = '${_tmp.path}/mu_${DateTime.now().microsecondsSinceEpoch}.pgm';
-  final r = runTool('mutool',
-      ['draw', '-q', '-r', '$dpi', '-c', 'gray', '-o', out, path, '$page']);
+  final r = runTool('mutool', [
+    'draw',
+    '-q',
+    '-r',
+    '$dpi',
+    '-c',
+    'gray',
+    '-o',
+    out,
+    path,
+    '$page',
+  ]);
   if (r.exitCode != 0) throw StateError('mutool draw: ${r.stderr}');
   return _pgmInk(File(out).readAsBytesSync());
 }
@@ -147,19 +172,40 @@ double mutoolInkRatio(String path, {int page = 1, int dpi = 50}) {
 (int, int, Uint8List) renderGray(String path, {int page = 1, int dpi = 72}) {
   final out = '${_tmp.path}/g_${DateTime.now().microsecondsSinceEpoch}';
   final r = runTool('pdftoppm', [
-    '-gray', '-r', '$dpi', '-f', '$page', '-l', '$page', '-singlefile',
-    path, out
+    '-gray',
+    '-r',
+    '$dpi',
+    '-f',
+    '$page',
+    '-l',
+    '$page',
+    '-singlefile',
+    path,
+    out,
   ]);
   if (r.exitCode != 0) throw StateError('pdftoppm: ${r.stderr}');
   return parsePgm(File('$out.pgm').readAsBytesSync());
 }
 
 /// Renders with mupdf and returns the PGM pixels.
-(int, int, Uint8List) renderGrayMupdf(String path,
-    {int page = 1, int dpi = 72}) {
+(int, int, Uint8List) renderGrayMupdf(
+  String path, {
+  int page = 1,
+  int dpi = 72,
+}) {
   final out = '${_tmp.path}/mg_${DateTime.now().microsecondsSinceEpoch}.pgm';
-  final r = runTool('mutool',
-      ['draw', '-q', '-r', '$dpi', '-c', 'gray', '-o', out, path, '$page']);
+  final r = runTool('mutool', [
+    'draw',
+    '-q',
+    '-r',
+    '$dpi',
+    '-c',
+    'gray',
+    '-o',
+    out,
+    path,
+    '$page',
+  ]);
   if (r.exitCode != 0) throw StateError('mutool draw: ${r.stderr}');
   return parsePgm(File(out).readAsBytesSync());
 }
@@ -168,7 +214,10 @@ double mutoolInkRatio(String path, {int page = 1, int dpi = 50}) {
   var pos = 0;
   String token() {
     while (true) {
-      while (b[pos] == 0x20 || b[pos] == 0x0A || b[pos] == 0x0D || b[pos] == 0x09) {
+      while (b[pos] == 0x20 ||
+          b[pos] == 0x0A ||
+          b[pos] == 0x0D ||
+          b[pos] == 0x09) {
         pos++;
       }
       if (b[pos] == 0x23) {
@@ -180,7 +229,10 @@ double mutoolInkRatio(String path, {int page = 1, int dpi = 50}) {
       break;
     }
     final s = pos;
-    while (b[pos] != 0x20 && b[pos] != 0x0A && b[pos] != 0x0D && b[pos] != 0x09) {
+    while (b[pos] != 0x20 &&
+        b[pos] != 0x0A &&
+        b[pos] != 0x0D &&
+        b[pos] != 0x09) {
       pos++;
     }
     return String.fromCharCodes(b, s, pos);
@@ -221,7 +273,7 @@ List<Uint8List> embeddedFontFiles(String path) {
     '--json',
     '--json-stream-data=inline',
     '--decode-level=generalized',
-    path
+    path,
   ]);
   if (r.exitCode != 0 && r.exitCode != 3) {
     throw StateError('qpdf --json: ${r.stderr}');

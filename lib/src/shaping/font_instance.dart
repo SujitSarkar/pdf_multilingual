@@ -21,17 +21,18 @@ int satSub(int a, int b) => clampPos(a - b);
 /// A sized, optionally variable instance of an [OtFont] (HB `hb_font_t`
 /// with the OpenType font functions).
 final class FontInstance {
-  FontInstance(this.face,
-      {int? xScale,
-      int? yScale,
-      this.xPpem = 0,
-      this.yPpem = 0,
-      this.ptem = 0,
-      List<int> coords = const []})
-      : xScale = xScale ?? face.unitsPerEm,
-        yScale = yScale ?? face.unitsPerEm,
-        coords = List<int>.unmodifiable(coords),
-        hasNonzeroCoords = coords.any((c) => c != 0) {
+  FontInstance(
+    this.face, {
+    int? xScale,
+    int? yScale,
+    this.xPpem = 0,
+    this.yPpem = 0,
+    this.ptem = 0,
+    List<int> coords = const [],
+  }) : xScale = xScale ?? face.unitsPerEm,
+       yScale = yScale ?? face.unitsPerEm,
+       coords = List<int>.unmodifiable(coords),
+       hasNonzeroCoords = coords.any((c) => c != 0) {
     final upem = face.unitsPerEm;
     xMultf = f32(this.xScale / upem);
     yMultf = f32(this.yScale / upem);
@@ -132,7 +133,12 @@ final class FontInstance {
     }
     final g = f.glyf;
     if (f.hasVerticalMetrics && g != null) {
-      return (x, emScalefY(g.vOriginWithVar(glyph, hasNonzeroCoords ? coords : const [], f)));
+      return (
+        x,
+        emScalefY(
+          g.vOriginWithVar(glyph, hasNonzeroCoords ? coords : const [], f),
+        ),
+      );
     }
     final (asc, desc, _) = hExtents;
     final fontAdvance = satSub(asc, desc);

@@ -57,8 +57,8 @@ ShapedRun buildRun(
 /// Clusters are UTF-16 indices.
 class FakeShaper {
   FakeShaper(this.sfnt)
-      : cmap = CmapTable.parse(sfnt),
-        info = SfntInfo.parse(sfnt);
+    : cmap = CmapTable.parse(sfnt),
+      info = SfntInfo.parse(sfnt);
 
   final Sfnt sfnt;
   final CmapTable cmap;
@@ -76,8 +76,12 @@ class FakeShaper {
       adv.add(info.advance(g));
       i += r > 0xFFFF ? 2 : 1;
     }
-    return buildRun(glyphs,
-        clusters: clusters, advances: adv, unitsPerEm: info.unitsPerEm);
+    return buildRun(
+      glyphs,
+      clusters: clusters,
+      advances: adv,
+      unitsPerEm: info.unitsPerEm,
+    );
   }
 
   bool covers(int rune) => cmap.mapping.containsKey(rune);
@@ -87,7 +91,7 @@ class FakeShaper {
 /// hb-shape's code point indices to UTF-16 indices.
 class HbShaper {
   HbShaper(this.fontPath, {this.direction, this.script, this.language})
-      : info = SfntInfo.parse(Sfnt.parse(File(fontPath).readAsBytesSync()));
+    : info = SfntInfo.parse(Sfnt.parse(File(fontPath).readAsBytesSync()));
 
   final String fontPath;
   final String? direction;
@@ -159,11 +163,12 @@ class HbShaper {
 /// `pw.TtfFont` builds a `PdfTtfFont`. (The real `MultilingualFont` lives in
 /// lib/src/widgets and is written separately.)
 class TestShapedFont extends pw.Font {
-  TestShapedFont(this.bytes,
-      {ShapedRun Function(String)? shaper,
-      bool Function(int)? coverage,
-      this.name})
-      : sfnt = Sfnt.parse(bytes) {
+  TestShapedFont(
+    this.bytes, {
+    ShapedRun Function(String)? shaper,
+    bool Function(int)? coverage,
+    this.name,
+  }) : sfnt = Sfnt.parse(bytes) {
     final fake = FakeShaper(sfnt);
     _shaper = shaper ?? fake.call;
     _covers = coverage ?? fake.covers;
@@ -180,8 +185,13 @@ class TestShapedFont extends pw.Font {
 
   @override
   PdfFont buildFont(PdfDocument pdfDocument) {
-    final f = ShapedPdfFont(pdfDocument, sfnt,
-        shaper: _shaper, coverage: _covers, fontName: name);
+    final f = ShapedPdfFont(
+      pdfDocument,
+      sfnt,
+      shaper: _shaper,
+      coverage: _covers,
+      fontName: name,
+    );
     built.add(f);
     return f;
   }

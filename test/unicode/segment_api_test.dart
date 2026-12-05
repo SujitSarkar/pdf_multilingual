@@ -4,8 +4,9 @@ import 'package:pdf_multilingual/src/segment/grapheme.dart';
 import 'package:pdf_multilingual/src/segment/line_break.dart';
 import 'package:test/test.dart';
 
-List<int> positions(String text, [LineBreaker b = const LineBreaker()]) =>
-    [for (final o in b.breaks(text)) o.position];
+List<int> positions(String text, [LineBreaker b = const LineBreaker()]) => [
+  for (final o in b.breaks(text)) o.position,
+];
 
 class _FixedSegmenter implements WordSegmenter {
   _FixedSegmenter(this.words);
@@ -89,16 +90,20 @@ void main() {
     test('grapheme clusters are never split by default', () {
       // LB10 + LB18 allow a break between a space and a following mark.
       const t = 'a \u0301b';
-      expect(positions(t, const LineBreaker(respectGraphemeClusters: false)),
-          [2, 4]);
+      expect(positions(t, const LineBreaker(respectGraphemeClusters: false)), [
+        2,
+        4,
+      ]);
       expect(positions(t), [4]);
     });
 
     test('SA without dictionary: one word; optional cluster breaks', () {
       const thai = 'สวัสดีครับ'; // Hello (polite)
       expect(positions(thai), [thai.length]);
-      final atClusters =
-          positions(thai, const LineBreaker(breakSaAtClusters: true));
+      final atClusters = positions(
+        thai,
+        const LineBreaker(breakSaAtClusters: true),
+      );
       final clusters = graphemeBoundaries(thai);
       expect(atClusters, clusters.sublist(1));
     });
@@ -117,8 +122,7 @@ void main() {
       expect(splitLineForPdf('日本語'), ['日', '本', '語']);
       const mixed = 'আমি English বলি (১২৩)';
       expect(splitLineForPdf(mixed).join(), mixed);
-      expect(splitLineForPdf(mixed),
-          ['আমি ', 'English ', 'বলি ', '(১২৩)']);
+      expect(splitLineForPdf(mixed), ['আমি ', 'English ', 'বলি ', '(১২৩)']);
     });
 
     test('unpaired surrogates never throw', () {

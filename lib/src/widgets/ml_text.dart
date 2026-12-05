@@ -251,6 +251,7 @@ class MlRichText extends pw.Widget with pw.SpanningWidget {
     return false;
   }
 
+  /// Draws the laid-out lines of this page's part of the text.
   @override
   void paint(pw.Context context) {
     super.paint(context);

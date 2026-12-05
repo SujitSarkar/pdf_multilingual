@@ -92,8 +92,13 @@ final class Coverage {
   Coverage._(this._format, this._glyphs, this._starts, this._ends, this._index);
 
   /// The empty (Null) coverage.
-  static final Coverage empty =
-      Coverage._(0, Uint16List(0), Uint16List(0), Uint16List(0), Uint16List(0));
+  static final Coverage empty = Coverage._(
+    0,
+    Uint16List(0),
+    Uint16List(0),
+    Uint16List(0),
+    Uint16List(0),
+  );
 
   /// Parses a coverage table at [offset] in [r]. A zero offset (when
   /// [nullable]) or malformed data gives [empty].
@@ -122,8 +127,13 @@ final class Coverage {
           }
           return Coverage._(2, Uint16List(0), s, e, idx);
         default:
-          return Coverage._(0, Uint16List(0), Uint16List(0), Uint16List(0),
-              Uint16List(0));
+          return Coverage._(
+            0,
+            Uint16List(0),
+            Uint16List(0),
+            Uint16List(0),
+            Uint16List(0),
+          );
       }
     } on FontFormatException {
       return empty;
@@ -208,8 +218,13 @@ final class Coverage {
 final class ClassDef {
   ClassDef._(this._format, this._start, this._values, this._starts, this._ends);
 
-  static final ClassDef empty =
-      ClassDef._(0, 0, Uint16List(0), Uint16List(0), Uint16List(0));
+  static final ClassDef empty = ClassDef._(
+    0,
+    0,
+    Uint16List(0),
+    Uint16List(0),
+    Uint16List(0),
+  );
 
   static ClassDef parse(FontReader r, int offset) {
     if (offset == 0) return empty;
@@ -281,11 +296,21 @@ final class ClassDef {
 /// ItemVariationStore (format 1) with float32 delta evaluation identical to
 /// HarfBuzz.
 final class ItemVariationStore {
-  ItemVariationStore._(this._r, this._axisCount, this._regionCount,
-      this._regionsOff, this._dataOffsets);
+  ItemVariationStore._(
+    this._r,
+    this._axisCount,
+    this._regionCount,
+    this._regionsOff,
+    this._dataOffsets,
+  );
 
-  static final ItemVariationStore empty =
-      ItemVariationStore._(null, 0, 0, 0, Int32List(0));
+  static final ItemVariationStore empty = ItemVariationStore._(
+    null,
+    0,
+    0,
+    0,
+    Int32List(0),
+  );
 
   static ItemVariationStore parse(FontReader r, int offset) {
     if (offset == 0) return empty;
@@ -496,8 +521,15 @@ final class DeltaSetIndexMap {
 /// Reads a Device / VariationIndex table at [offset] and returns the delta in
 /// font units for the given axis. [ppem] and [scale] are used for hinting
 /// devices; [coords] for variation devices.
-int deviceDelta(FontReader r, int offset, int ppem, int scale, List<int> coords,
-    ItemVariationStore store, double Function(double) emScalef) {
+int deviceDelta(
+  FontReader r,
+  int offset,
+  int ppem,
+  int scale,
+  List<int> coords,
+  ItemVariationStore store,
+  double Function(double) emScalef,
+) {
   if (offset == 0) return 0;
   try {
     final format = r.u16(offset + 4);
@@ -578,8 +610,12 @@ final class FeatureVariations {
   /// has a lookup variation record, returns its lookup indices (sorted,
   /// unique) at [coords]; [defaultLookups] are the feature's own lookups
   /// (after substitution). Returns null when there is no record.
-  List<int>? lookupVariations(int featureIndex, List<int> defaultLookups,
-      List<int> coords, ItemVariationStore store) {
+  List<int>? lookupVariations(
+    int featureIndex,
+    List<int> defaultLookups,
+    List<int> coords,
+    ItemVariationStore store,
+  ) {
     final r = _r;
     if (r == null) return null;
     for (var i = 0; i < _lookupVarCount; i++) {
@@ -596,7 +632,9 @@ final class FeatureVariations {
         if ((r.u16(t + 4) & 1) != 0) set.addAll(defaultLookups);
         for (var k = 0; k < n; k++) {
           final cOff = r.u32(t + 10 + 8 * k);
-          if (cOff != 0 && !_evalCondition(r, t + cOff, coords, store, 0)) continue;
+          if (cOff != 0 && !_evalCondition(r, t + cOff, coords, store, 0)) {
+            continue;
+          }
           final lOff = r.u32(t + 10 + 8 * k + 4);
           if (lOff == 0) continue;
           final l = t + lOff;
@@ -621,16 +659,26 @@ final class FeatureVariations {
     if (r == null) return notFound;
     for (var i = 0; i < _count; i++) {
       final condSetOff = r.u32(_offset + 8 + i * 8);
-      if (_evalConditionSet(r, condSetOff == 0 ? 0 : _offset + condSetOff,
-          condSetOff == 0, coords, store)) {
+      if (_evalConditionSet(
+        r,
+        condSetOff == 0 ? 0 : _offset + condSetOff,
+        condSetOff == 0,
+        coords,
+        store,
+      )) {
         return i;
       }
     }
     return notFound;
   }
 
-  static bool _evalConditionSet(FontReader r, int o, bool isNull,
-      List<int> coords, ItemVariationStore store) {
+  static bool _evalConditionSet(
+    FontReader r,
+    int o,
+    bool isNull,
+    List<int> coords,
+    ItemVariationStore store,
+  ) {
     if (isNull) return true; // Null ConditionSet has no conditions.
     try {
       final n = r.u16(o);
@@ -646,8 +694,13 @@ final class FeatureVariations {
     }
   }
 
-  static bool _evalCondition(FontReader r, int o, List<int> coords,
-      ItemVariationStore store, int depth) {
+  static bool _evalCondition(
+    FontReader r,
+    int o,
+    List<int> coords,
+    ItemVariationStore store,
+    int depth,
+  ) {
     if (depth > 64) return false;
     try {
       switch (r.u16(o)) {
@@ -659,29 +712,36 @@ final class FeatureVariations {
           return min <= coord && coord <= max;
         case 2:
           final varIdx = r.u32(o + 4);
-          final value = r.i16(o + 2) +
-              (coords.isEmpty || varIdx == 0xFFFFFFFF ? 0.0 : store.getDelta(varIdx, coords));
+          final value =
+              r.i16(o + 2) +
+              (coords.isEmpty || varIdx == 0xFFFFFFFF
+                  ? 0.0
+                  : store.getDelta(varIdx, coords));
           return value > 0;
         case 3:
           final n = r.u8(o + 2);
           for (var i = 0; i < n; i++) {
             final co = r.u24(o + 3 + 3 * i);
             if (co == 0) continue;
-            if (!_evalCondition(r, o + co, coords, store, depth + 1)) return false;
+            if (!_evalCondition(r, o + co, coords, store, depth + 1)) {
+              return false;
+            }
           }
           return true;
         case 4:
           final n = r.u8(o + 2);
           for (var i = 0; i < n; i++) {
             final co = r.u24(o + 3 + 3 * i);
-            if (co == 0 || _evalCondition(r, o + co, coords, store, depth + 1)) {
+            if (co == 0 ||
+                _evalCondition(r, o + co, coords, store, depth + 1)) {
               return true;
             }
           }
           return false;
         case 5:
           final co = r.u24(o + 2);
-          return !(co == 0 || _evalCondition(r, o + co, coords, store, depth + 1));
+          return !(co == 0 ||
+              _evalCondition(r, o + co, coords, store, depth + 1));
         default:
           return false;
       }

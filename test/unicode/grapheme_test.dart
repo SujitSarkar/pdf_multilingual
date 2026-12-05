@@ -41,7 +41,8 @@ void main() {
         for (var i = 0; i <= text.length; i++)
           if (isGraphemeBoundary(text, i)) i,
       ];
-      final ok = got.join(',') == want.join(',') &&
+      final ok =
+          got.join(',') == want.join(',') &&
           viaNext.join(',') == want.join(',') &&
           viaPrev.reversed.join(',') == want.join(',') &&
           viaIs.join(',') == want.join(',');

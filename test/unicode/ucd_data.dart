@@ -9,7 +9,8 @@ import 'dart:io';
 String get ucdDir {
   final env = Platform.environment['PDF_ML_UCD'];
   if (env != null && env.isNotEmpty) return env;
-  final home = Platform.environment['HOME'] ??
+  final home =
+      Platform.environment['HOME'] ??
       Platform.environment['USERPROFILE'] ??
       '.';
   return '$home/.cache/pdf_multilingual/ucd';

@@ -35,7 +35,8 @@ void _setUnicodeProps(Buffer buffer, int globalMask) {
     if (gc == Gc.modifierSymbol && u >= 0x1F3FB && u <= 0x1F3FF) {
       buffer.setContinuation(i);
     } else if (i != 0 && _isRegionalIndicator(u)) {
-      if (_isRegionalIndicator(buffer.cp[i - 1]) && !buffer.isContinuation(i - 1)) {
+      if (_isRegionalIndicator(buffer.cp[i - 1]) &&
+          !buffer.isContinuation(i - 1)) {
         buffer.setContinuation(i);
       }
     } else if (buffer.isZwj(i)) {
@@ -86,7 +87,9 @@ void _formClusters(Buffer buffer) {
 void _ensureNativeDirection(Buffer buffer) {
   final direction = buffer.direction!;
   final rtl = scriptIsRtl(buffer.script);
-  Direction? horizDir = rtl == null ? null : (rtl ? Direction.rtl : Direction.ltr);
+  Direction? horizDir = rtl == null
+      ? null
+      : (rtl ? Direction.rtl : Direction.ltr);
   if (horizDir == Direction.rtl && direction == Direction.ltr) {
     var foundNumber = false, foundLetter = false, foundRi = false;
     for (var i = 0; i < buffer.len; i++) {
@@ -108,15 +111,17 @@ void _ensureNativeDirection(Buffer buffer) {
   }
   if ((direction.isHorizontal && horizDir != null && direction != horizDir) ||
       (direction.isVertical && direction != Direction.ttb)) {
-    buffer.reverseGroups((a, b) => buffer.isContinuation(b),
-        buffer.clusterLevel == ClusterLevel.monotoneCharacters);
+    buffer.reverseGroups(
+      (a, b) => buffer.isContinuation(b),
+      buffer.clusterLevel == ClusterLevel.monotoneCharacters,
+    );
     buffer.direction = direction.reverse;
   }
 }
 
 final class _Context {
   _Context(this.plan, this.font, this.buffer, this.userFeatures)
-      : targetDirection = buffer.direction!;
+    : targetDirection = buffer.direction!;
   final ShapePlan plan;
   final FontInstance font;
   final Buffer buffer;
@@ -151,7 +156,8 @@ void _rotateChars(_Context c) {
 void _setupMasksFraction(_Context c) {
   final buffer = c.buffer;
   final plan = c.plan;
-  if ((buffer.scratchFlags & ScratchFlags.hasFractionSlash) == 0 || !plan.hasFrac) {
+  if ((buffer.scratchFlags & ScratchFlags.hasFractionSlash) == 0 ||
+      !plan.hasFrac) {
     return;
   }
   int preMask, postMask;
@@ -274,7 +280,8 @@ void _mapGlyphsFast(Buffer buffer) {
 
 void _synthesizeGlyphClasses(Buffer buffer) {
   for (var i = 0; i < buffer.len; i++) {
-    final klass = (buffer.generalCategory(i) != Gc.nonSpacingMark ||
+    final klass =
+        (buffer.generalCategory(i) != Gc.nonSpacingMark ||
             buffer.isDefaultIgnorable(i))
         ? GlyphProps.baseGlyph
         : GlyphProps.mark;
@@ -366,11 +373,13 @@ void _positionPlan(_Context c) {
   final adjust =
       plan.adjustMarkPositioningWhenZeroing && buffer.direction!.isForward;
   gposPositionStart(buffer);
-  if (plan.zeroMarks && plan.shaper.zeroWidthMarks == ZeroWidthMarks.byGdefEarly) {
+  if (plan.zeroMarks &&
+      plan.shaper.zeroWidthMarks == ZeroWidthMarks.byGdefEarly) {
     _zeroMarkWidthsByGdef(buffer, adjust);
   }
   _planPosition(plan, c.font, buffer);
-  if (plan.zeroMarks && plan.shaper.zeroWidthMarks == ZeroWidthMarks.byGdefLate) {
+  if (plan.zeroMarks &&
+      plan.shaper.zeroWidthMarks == ZeroWidthMarks.byGdefLate) {
     _zeroMarkWidthsByGdef(buffer, adjust);
   }
   _zeroWidthDefaultIgnorables(buffer);
@@ -407,7 +416,9 @@ void _propagateFlags(Buffer buffer) {
       m |= buffer.mask[i];
     }
     if (tatweel) {
-      if ((m & GlyphFlags.unsafeToBreak) != 0) m &= ~GlyphFlags.safeToInsertTatweel;
+      if ((m & GlyphFlags.unsafeToBreak) != 0) {
+        m &= ~GlyphFlags.safeToInsertTatweel;
+      }
       if ((m & GlyphFlags.safeToInsertTatweel) != 0) {
         m |= GlyphFlags.unsafeToBreak | GlyphFlags.unsafeToConcat;
       }
@@ -422,7 +433,11 @@ void _propagateFlags(Buffer buffer) {
 
 /// `hb_ot_shape_internal`: shapes [buffer] (Unicode in, glyphs out).
 void otShapeInternal(
-    ShapePlan plan, FontInstance font, Buffer buffer, List<Feature> features) {
+  ShapePlan plan,
+  FontInstance font,
+  Buffer buffer,
+  List<Feature> features,
+) {
   final c = _Context(plan, font, buffer, features);
   _setUnicodeProps(buffer, plan.map.globalMask);
   _insertDottedCircle(buffer, font);
@@ -479,8 +494,12 @@ void _otLayoutKern(ShapePlan plan, FontInstance font, Buffer buffer) {
 }
 
 /// `hb_kern_machine_t::kern`.
-void _kernMachine(ApplyContext c, int kernMask, bool crossStream,
-    int Function(int left, int right) getKerning) {
+void _kernMachine(
+  ApplyContext c,
+  int kernMask,
+  bool crossStream,
+  int Function(int left, int right) getKerning,
+) {
   final buffer = c.buffer;
   final font = c.font;
   buffer.unsafeToConcat();

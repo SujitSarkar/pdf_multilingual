@@ -17,7 +17,11 @@ import '../ot_tag.dart';
 import '../plan.dart';
 import '../unicode_funcs.dart' as uf;
 import 'arabic.dart'
-    show ArabicShapePlan, arabicDataCreate, hasArabicJoining, setupMasksArabicPlan;
+    show
+        ArabicShapePlan,
+        arabicDataCreate,
+        hasArabicJoining,
+        setupMasksArabicPlan;
 import 'shaper.dart';
 import 'syllabic.dart';
 import 'use_machine.g.dart';

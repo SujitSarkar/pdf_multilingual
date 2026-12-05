@@ -64,20 +64,41 @@ int valueLen(int format) {
 int _deviceX(ApplyContext c, FontReader r, int base, int off) {
   if (off == 0) return 0;
   final f = c.font;
-  return deviceDelta(r, base + off, f.xPpem, f.xScale,
-      f.hasNonzeroCoords ? f.coords : const [], c.varStore, f.emScalefXd);
+  return deviceDelta(
+    r,
+    base + off,
+    f.xPpem,
+    f.xScale,
+    f.hasNonzeroCoords ? f.coords : const [],
+    c.varStore,
+    f.emScalefXd,
+  );
 }
 
 int _deviceY(ApplyContext c, FontReader r, int base, int off) {
   if (off == 0) return 0;
   final f = c.font;
-  return deviceDelta(r, base + off, f.yPpem, f.yScale,
-      f.hasNonzeroCoords ? f.coords : const [], c.varStore, f.emScalefYd);
+  return deviceDelta(
+    r,
+    base + off,
+    f.yPpem,
+    f.yScale,
+    f.hasNonzeroCoords ? f.coords : const [],
+    c.varStore,
+    f.emScalefYd,
+  );
 }
 
 /// `ValueFormat::apply_value`: applies the value record at [p] (relative to
 /// [base] for devices) to glyph [i]. Returns whether any value was non-zero.
-bool applyValue(ApplyContext c, FontReader r, int format, int base, int p, int i) {
+bool applyValue(
+  ApplyContext c,
+  FontReader r,
+  int format,
+  int base,
+  int p,
+  int i,
+) {
   if (format == 0) return false;
   var ret = false;
   final font = c.font;
@@ -90,8 +111,12 @@ bool applyValue(ApplyContext c, FontReader r, int format, int base, int p, int i
     return v;
   }
 
-  if (format & _xPlacement != 0) b.xOffset[i] = satAdd(b.xOffset[i], font.emScaleX(s16()));
-  if (format & _yPlacement != 0) b.yOffset[i] = satAdd(b.yOffset[i], font.emScaleY(s16()));
+  if (format & _xPlacement != 0) {
+    b.xOffset[i] = satAdd(b.xOffset[i], font.emScaleX(s16()));
+  }
+  if (format & _yPlacement != 0) {
+    b.yOffset[i] = satAdd(b.yOffset[i], font.emScaleY(s16()));
+  }
   if (format & _xAdvance != 0) {
     if (horizontal) {
       b.xAdvance[i] = satAdd(b.xAdvance[i], font.emScaleX(s16()));
@@ -127,17 +152,28 @@ bool applyValue(ApplyContext c, FontReader r, int format, int base, int p, int i
   }
   if (format & _xAdvDevice != 0) {
     final o = dev();
-    if (horizontal && useX) b.xAdvance[i] = satAdd(b.xAdvance[i], _deviceX(c, r, base, o));
+    if (horizontal && useX) {
+      b.xAdvance[i] = satAdd(b.xAdvance[i], _deviceX(c, r, base, o));
+    }
   }
   if (format & _yAdvDevice != 0) {
     final o = dev();
-    if (!horizontal && useY) b.yAdvance[i] = satSub(b.yAdvance[i], _deviceY(c, r, base, o));
+    if (!horizontal && useY) {
+      b.yAdvance[i] = satSub(b.yAdvance[i], _deviceY(c, r, base, o));
+    }
   }
   return ret;
 }
 
 /// `apply_pair_value`.
-bool _applyPairValue(ApplyContext c, FontReader r, int format, int base, int p, int i) {
+bool _applyPairValue(
+  ApplyContext c,
+  FontReader r,
+  int format,
+  int base,
+  int p,
+  int i,
+) {
   if (format == _xAdvance) {
     if (c.direction.isHorizontal) {
       final v = r.i16(p);
@@ -172,8 +208,15 @@ Subtable? _parseSingle(FontReader r, int o) {
 }
 
 final class SinglePos extends Subtable {
-  SinglePos(this.coverage, this.r, this.base, this.format, this.values, this.count,
-      this.indexed);
+  SinglePos(
+    this.coverage,
+    this.r,
+    this.base,
+    this.format,
+    this.values,
+    this.count,
+    this.indexed,
+  );
   @override
   final Coverage coverage;
   final FontReader r;
@@ -239,9 +282,16 @@ Subtable? _parsePair(FontReader r, int o) {
 }
 
 final class PairPos1 extends Subtable {
-  PairPos1(this.coverage, this.r, this.vf1, this.vf2, this.sets, this.lens, this.recSize)
-      : len1 = valueLen(vf1),
-        len2 = valueLen(vf2);
+  PairPos1(
+    this.coverage,
+    this.r,
+    this.vf1,
+    this.vf2,
+    this.sets,
+    this.lens,
+    this.recSize,
+  ) : len1 = valueLen(vf1),
+      len2 = valueLen(vf2);
   @override
   final Coverage coverage;
   final FontReader r;
@@ -305,10 +355,18 @@ final class PairPos1 extends Subtable {
 }
 
 final class PairPos2 extends Subtable {
-  PairPos2(this.coverage, this.r, this.base, this.vf1, this.vf2, this.cd1, this.cd2,
-      this.class1Count, this.class2Count)
-      : len1 = valueLen(vf1),
-        len2 = valueLen(vf2);
+  PairPos2(
+    this.coverage,
+    this.r,
+    this.base,
+    this.vf1,
+    this.vf2,
+    this.cd1,
+    this.cd2,
+    this.class1Count,
+    this.class2Count,
+  ) : len1 = valueLen(vf1),
+      len2 = valueLen(vf2);
   @override
   final Coverage coverage;
   final FontReader r;
@@ -337,7 +395,8 @@ final class PairPos2 extends Subtable {
     }
     final recordLen = len1 + len2;
     final v = base + 16 + 2 * recordLen * (klass1 * class2Count + klass2);
-    final appliedFirst = len1 != 0 && _applyPairValue(c, r, vf1, base, v, buffer.idx);
+    final appliedFirst =
+        len1 != 0 && _applyPairValue(c, r, vf1, base, v, buffer.idx);
     final appliedSecond =
         len2 != 0 && applyValue(c, r, vf2, base, v + 2 * len1, it.idx);
     if (appliedFirst || appliedSecond) {
@@ -391,9 +450,15 @@ double _deviceDeltaF(ApplyContext c, FontReader r, int o, bool isX) {
     final d = c.varStore.getDelta(r.u32(o), font.coords);
     return isX ? font.emScalefXd(d) : font.emScalefYd(d);
   }
-  return deviceDelta(r, o, isX ? font.xPpem : font.yPpem, isX ? font.xScale : font.yScale,
-          font.coords, c.varStore, isX ? font.emScalefXd : font.emScalefYd)
-      .toDouble();
+  return deviceDelta(
+    r,
+    o,
+    isX ? font.xPpem : font.yPpem,
+    isX ? font.xScale : font.yScale,
+    font.coords,
+    c.varStore,
+    isX ? font.emScalefXd : font.emScalefYd,
+  ).toDouble();
 }
 
 // ---------------------------------------------------------------------------
@@ -408,7 +473,12 @@ Subtable? _parseCursive(FontReader r, int o) {
 }
 
 void _reverseCursiveMinorOffset(
-    Buffer b, int i, bool horizontal, int newParent, int nestingLevel) {
+  Buffer b,
+  int i,
+  bool horizontal,
+  int newParent,
+  int nestingLevel,
+) {
   if (nestingLevel > Buffer.maxNestingLevel) return;
   final chain = b.attachChain(i), type = b.attachType(i);
   if (chain == 0 || (type & attachTypeCursive) == 0) return;
@@ -438,8 +508,9 @@ final class CursivePos extends Subtable {
 
   int _entry(int index) =>
       index == notCovered || index >= count ? 0 : r.u16(base + 6 + 4 * index);
-  int _exit(int index) =>
-      index == notCovered || index >= count ? 0 : r.u16(base + 6 + 4 * index + 2);
+  int _exit(int index) => index == notCovered || index >= count
+      ? 0
+      : r.u16(base + 6 + 4 * index + 2);
 
   @override
   bool apply(ApplyContext c) {
@@ -460,7 +531,12 @@ final class CursivePos extends Subtable {
     return _applyCursiveAttachment(c, base + exit, base + entry, it.idx);
   }
 
-  bool _applyCursiveAttachment(ApplyContext c, int exitAnchor, int entryAnchor, int i) {
+  bool _applyCursiveAttachment(
+    ApplyContext c,
+    int exitAnchor,
+    int entryAnchor,
+    int i,
+  ) {
     final buffer = c.buffer;
     final j = buffer.idx;
     buffer.unsafeToBreak(i, j + 1);
@@ -536,22 +612,32 @@ final class CursivePos extends Subtable {
 /// `resolve_cross_offset`.
 int _resolveCrossOffset(Buffer b, int glyphPos, bool horizontal) {
   var offset = horizontal ? b.yOffset[glyphPos] : b.xOffset[glyphPos];
-  for (var count = 1;
-      count < b.len && (b.attachType(glyphPos) & attachTypeCursive) != 0;
-      count++) {
+  for (
+    var count = 1;
+    count < b.len && (b.attachType(glyphPos) & attachTypeCursive) != 0;
+    count++
+  ) {
     final chain = b.attachChain(glyphPos);
     if (chain == 0) break;
     final parent = glyphPos + chain;
     if (parent < 0 || parent >= b.len) break;
     glyphPos = parent;
-    offset = satAdd(offset, horizontal ? b.yOffset[glyphPos] : b.xOffset[glyphPos]);
+    offset = satAdd(
+      offset,
+      horizontal ? b.yOffset[glyphPos] : b.xOffset[glyphPos],
+    );
   }
   return offset;
 }
 
 /// `apply_mark_attachment`.
 bool _applyMarkAttachment(
-    ApplyContext c, FontReader r, int markAnchor, int glyphAnchor, int glyphPos) {
+  ApplyContext c,
+  FontReader r,
+  int markAnchor,
+  int glyphAnchor,
+  int glyphPos,
+) {
   final b = c.buffer;
   b.unsafeToBreak(glyphPos, b.idx + 1);
   final (markX, markY) = getAnchor(c, r, markAnchor);
@@ -589,8 +675,14 @@ final class MarkArrayTable {
   final int count;
 
   /// `MarkArray::apply`.
-  bool apply(ApplyContext c, int markIndex, int glyphIndex, AnchorMatrixTable anchors,
-      int classCount, int glyphPos) {
+  bool apply(
+    ApplyContext c,
+    int markIndex,
+    int glyphIndex,
+    AnchorMatrixTable anchors,
+    int classCount,
+    int glyphPos,
+  ) {
     var markClass = 0;
     var markAnchor = -1; // Null record: class 0, Null anchor.
     if (markIndex < count) {
@@ -612,10 +704,7 @@ final class AnchorMatrixTable {
     }
   }
   static final AnchorMatrixTable nullMatrix = AnchorMatrixTable._null();
-  AnchorMatrixTable._null()
-      : r = null,
-        o = -1,
-        rows = 0;
+  AnchorMatrixTable._null() : r = null, o = -1, rows = 0;
   final FontReader? r;
   final int o;
   final int rows;
@@ -663,8 +752,11 @@ bool _acceptLig(Buffer b, int idx) => !b.multiplied(idx) || b.ligComp(idx) == 0;
 
 /// Shared base-search loop of MarkBase/MarkLig. Returns false when
 /// shaping must stop.
-bool _findBase(ApplyContext c, Coverage baseCoverage,
-    [bool Function(Buffer b, int idx) accept = _accept]) {
+bool _findBase(
+  ApplyContext c,
+  Coverage baseCoverage, [
+  bool Function(Buffer b, int idx) accept = _accept,
+]) {
   final buffer = c.buffer;
   final it = c.iterInput;
   it.lookupProps = LookupFlag.ignoreMarks;
@@ -676,7 +768,8 @@ bool _findBase(ApplyContext c, Coverage baseCoverage,
   for (; j > c.lastBaseUntil; j--) {
     var match = it.matchAt(j - 1);
     if (match == iterMatch) {
-      if (!accept(buffer, j - 1) && baseCoverage.get(buffer.cp[j - 1]) == notCovered) {
+      if (!accept(buffer, j - 1) &&
+          baseCoverage.get(buffer.cp[j - 1]) == notCovered) {
         match = iterSkip;
       }
     }
@@ -695,8 +788,13 @@ bool _findBase(ApplyContext c, Coverage baseCoverage,
 }
 
 final class MarkBasePos extends Subtable {
-  MarkBasePos(this.markCoverage, this.baseCoverage, this.classCount, this.markArray,
-      this.baseArray);
+  MarkBasePos(
+    this.markCoverage,
+    this.baseCoverage,
+    this.classCount,
+    this.markArray,
+    this.baseArray,
+  );
   final Coverage markCoverage;
   final Coverage baseCoverage;
   final int classCount;
@@ -755,8 +853,13 @@ Subtable? _parseMarkLig(FontReader r, int o) {
 }
 
 final class MarkLigPos extends Subtable {
-  MarkLigPos(this.markCoverage, this.ligatureCoverage, this.classCount, this.markArray,
-      this.ligatureAttach);
+  MarkLigPos(
+    this.markCoverage,
+    this.ligatureCoverage,
+    this.classCount,
+    this.markArray,
+    this.ligatureAttach,
+  );
   final Coverage markCoverage;
   final Coverage ligatureCoverage;
   final int classCount;
@@ -804,8 +907,13 @@ final class MarkLigPos extends Subtable {
 }
 
 final class MarkMarkPos extends Subtable {
-  MarkMarkPos(this.mark1Coverage, this.mark2Coverage, this.classCount, this.mark1Array,
-      this.mark2Array);
+  MarkMarkPos(
+    this.mark1Coverage,
+    this.mark2Coverage,
+    this.classCount,
+    this.mark1Array,
+    this.mark2Array,
+  );
   final Coverage mark1Coverage;
   final Coverage mark2Coverage;
   final int classCount;
@@ -851,7 +959,14 @@ final class MarkMarkPos extends Subtable {
       buffer.unsafeToConcatFromOutbuffer(it.idx, buffer.idx + 1);
       return false;
     }
-    return mark1Array.apply(c, mark1Index, mark2Index, mark2Array, classCount, j);
+    return mark1Array.apply(
+      c,
+      mark1Index,
+      mark2Index,
+      mark2Array,
+      classCount,
+      j,
+    );
   }
 }
 
@@ -866,7 +981,12 @@ void gposPositionStart(Buffer buffer) {
 }
 
 void _propagateAttachmentOffsets(
-    Buffer b, int i, bool horizontal, bool forward, int nestingLevel) {
+  Buffer b,
+  int i,
+  bool horizontal,
+  bool forward,
+  int nestingLevel,
+) {
   final chain = b.attachChain(i);
   final type = b.attachType(i);
   b.setAttachChain(i, 0);
@@ -932,14 +1052,24 @@ void gposPositionFinishOffsets(FontInstance font, Buffer buffer) {
       for (var i = 0; i < len && buffer.successful; i++) {
         if (buffer.attachChain(i) != 0) {
           _propagateAttachmentOffsets(
-              buffer, i, horizontal, forward, Buffer.maxNestingLevel);
+            buffer,
+            i,
+            horizontal,
+            forward,
+            Buffer.maxNestingLevel,
+          );
         }
       }
     } else {
       for (var i = len - 1; i >= 0 && buffer.successful; i--) {
         if (buffer.attachChain(i) != 0) {
           _propagateAttachmentOffsets(
-              buffer, i, horizontal, forward, Buffer.maxNestingLevel);
+            buffer,
+            i,
+            horizontal,
+            forward,
+            Buffer.maxNestingLevel,
+          );
         }
       }
     }

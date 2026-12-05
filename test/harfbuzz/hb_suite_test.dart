@@ -29,7 +29,8 @@ import 'package:test/test.dart';
 String get _hbSrc {
   final env = Platform.environment['HB_SRC'];
   if (env != null && env.isNotEmpty) return env;
-  final home = Platform.environment['HOME'] ?? '';
+  final home =
+      Platform.environment['HOME'] ?? Platform.environment['USERPROFILE'] ?? '';
   return '$home/.cache/pdf_multilingual/harfbuzz_src/harfbuzz-15.2.0';
 }
 
@@ -49,8 +50,12 @@ final _pendingGroups = [
   if (khmerShaper.isPlaceholder) 'khmer-',
   if (myanmarShaper.isPlaceholder) 'myanmar-',
   if (useShaper.isPlaceholder) ...['use-', 'use.', 'sinhala', 'tibetan-'],
-  if ([indicShaper, khmerShaper, myanmarShaper, useShaper]
-      .any((s) => s.isPlaceholder))
+  if ([
+    indicShaper,
+    khmerShaper,
+    myanmarShaper,
+    useShaper,
+  ].any((s) => s.isPlaceholder))
     'vowel-constraint',
 ];
 
@@ -89,8 +94,10 @@ List<int> _parseUnicodes(String s) {
 
 final Map<String, OtFont> _fontCache = {};
 
-OtFont _loadFont(String path, int index) =>
-    _fontCache.putIfAbsent('$path#$index', () => OtFont(File(path).readAsBytesSync(), index: index));
+OtFont _loadFont(String path, int index) => _fontCache.putIfAbsent(
+  '$path#$index',
+  () => OtFont(File(path).readAsBytesSync(), index: index),
+);
 
 /// Runs one test case; returns null on pass, or a reason string.
 /// Throws [_SkipCase] for unsupported options.
@@ -150,11 +157,13 @@ String? _runCase(_Case c, void Function(String) onPending) {
         language = v;
       case '--features':
         features = [
-          for (final f in v.split(',')) if (f.trim().isNotEmpty) Feature.parse(f)
+          for (final f in v.split(','))
+            if (f.trim().isNotEmpty) Feature.parse(f),
         ];
       case '--variations':
         variations = [
-          for (final f in v.split(',')) if (f.trim().isNotEmpty) Variation.parse(f)
+          for (final f in v.split(','))
+            if (f.trim().isNotEmpty) Variation.parse(f),
         ];
       case '--font-size':
         if (v == 'upem') break;
@@ -236,7 +245,13 @@ String? _runCase(_Case c, void Function(String) onPending) {
     var off = 0;
     for (final u in cps) {
       clusterValues.add(off);
-      off += u < 0x80 ? 1 : u < 0x800 ? 2 : u < 0x10000 ? 3 : 4;
+      off += u < 0x80
+          ? 1
+          : u < 0x800
+          ? 2
+          : u < 0x10000
+          ? 3
+          : 4;
     }
   }
   final options = ShapeOptions(
@@ -262,21 +277,30 @@ String? _runCase(_Case c, void Function(String) onPending) {
     ptem: ptem,
   );
 
-  final run = shapeCodepoints(font, cps,
-      options: options, clusters: clusterValues, preContext: before, postContext: after);
+  final run = shapeCodepoints(
+    font,
+    cps,
+    options: options,
+    clusters: clusterValues,
+    preContext: before,
+    postContext: after,
+  );
 
   final shaper = shaperFor(font, cps, options);
   if (shaper.isPlaceholder) onPending(shaper.name);
 
   if (c.expected == '*') return null;
-  final got = serializeGlyphsText(font, run,
-      options: options,
-      glyphNames: glyphNames,
-      clusters: clusters,
-      positions: positions,
-      advances: advances,
-      showFlags: showFlags,
-      showExtents: showExtents);
+  final got = serializeGlyphsText(
+    font,
+    run,
+    options: options,
+    glyphNames: glyphNames,
+    clusters: clusters,
+    positions: positions,
+    advances: advances,
+    showFlags: showFlags,
+    showExtents: showExtents,
+  );
   if (got == c.expected) return null;
   if (got.contains('gid')) {
     final a = _toGlyphIds(font, got);
@@ -312,7 +336,9 @@ String? _toGlyphIds(OtFont font, String s) {
     final m = RegExp(r'^([^=@+#<]*)(.*)$').firstMatch(item)!;
     final name = m.group(1)!;
     int? g = names[name];
-    if (g == null && name.startsWith('gid')) g = int.tryParse(name.substring(3));
+    if (g == null && name.startsWith('gid')) {
+      g = int.tryParse(name.substring(3));
+    }
     g ??= int.tryParse(name);
     if (g == null) return null;
     out.add('$g${m.group(2)}');
@@ -349,7 +375,11 @@ List<_Result> _runFile(File file) {
       final eq = d.indexOf('=');
       if (eq > 0) {
         final key = d.substring(0, eq).trim();
-        final values = d.substring(eq + 1).split(',').map((e) => e.trim()).toList();
+        final values = d
+            .substring(eq + 1)
+            .split(',')
+            .map((e) => e.trim())
+            .toList();
         bool supported(List<String> supportedValues) => key.endsWith('-')
             ? supportedValues.any((v) => !values.contains(v))
             : values.any(supportedValues.contains);
@@ -376,14 +406,24 @@ List<_Result> _runFile(File file) {
       results.add(_Result(name, lineNo, _Status.skip, 'backend not supported'));
       continue;
     }
-    final c = _Case(fontPath, parts[1].split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList(),
-        parts[2], parts[3]);
+    final c = _Case(
+      fontPath,
+      parts[1].split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList(),
+      parts[2],
+      parts[3],
+    );
     String? pending;
     try {
       final r = _runCase(c, (s) => pending = s);
       if (groupPending || pending != null) {
-        results.add(_Result(name, lineNo, _Status.pending,
-            r == null ? 'passes' : 'pending shaper ${pending ?? name}'));
+        results.add(
+          _Result(
+            name,
+            lineNo,
+            _Status.pending,
+            r == null ? 'passes' : 'pending shaper ${pending ?? name}',
+          ),
+        );
       } else if (r == null) {
         results.add(_Result(name, lineNo, _Status.pass));
       } else {
@@ -406,63 +446,90 @@ void main() {
   final testsDir = Directory('$_hbSrc/test/shape/data/in-house/tests');
   final available = testsDir.existsSync();
 
-  test('HarfBuzz in-house shaping suite', () {
-    final files = testsDir
-        .listSync()
-        .whereType<File>()
-        .where((f) => f.path.endsWith('.tests'))
-        .toList()
-      ..sort((a, b) => a.path.compareTo(b.path));
-    final known = _loadKnownFailures();
-    final all = <_Result>[];
-    final table = StringBuffer()
-      ..writeln('file                                   pass  fail  skip  pending');
-    final totals = [0, 0, 0, 0];
-    for (final f in files) {
-      final rs = _runFile(f);
-      all.addAll(rs);
-      final counts = [0, 0, 0, 0];
-      for (final r in rs) {
-        counts[r.status.index]++;
-      }
-      for (var i = 0; i < 4; i++) {
-        totals[i] += counts[i];
-      }
-      table.writeln('${f.uri.pathSegments.last.padRight(38)} '
+  test(
+    'HarfBuzz in-house shaping suite',
+    () {
+      final files =
+          testsDir
+              .listSync()
+              .whereType<File>()
+              .where((f) => f.path.endsWith('.tests'))
+              .toList()
+            ..sort((a, b) => a.path.compareTo(b.path));
+      final known = _loadKnownFailures();
+      final all = <_Result>[];
+      final table = StringBuffer()
+        ..writeln(
+          'file                                   pass  fail  skip  pending',
+        );
+      final totals = [0, 0, 0, 0];
+      for (final f in files) {
+        final rs = _runFile(f);
+        all.addAll(rs);
+        final counts = [0, 0, 0, 0];
+        for (final r in rs) {
+          counts[r.status.index]++;
+        }
+        for (var i = 0; i < 4; i++) {
+          totals[i] += counts[i];
+        }
+        table.writeln(
+          '${f.uri.pathSegments.last.padRight(38)} '
           '${counts[0].toString().padLeft(4)}  ${counts[1].toString().padLeft(4)}  '
-          '${counts[2].toString().padLeft(4)}  ${counts[3].toString().padLeft(7)}');
-    }
-    table.writeln('${'TOTAL'.padRight(38)} ${totals[0].toString().padLeft(4)}  '
-        '${totals[1].toString().padLeft(4)}  ${totals[2].toString().padLeft(4)}  '
-        '${totals[3].toString().padLeft(7)}');
-    print(table);
-    final unexpected = [
-      for (final r in all)
-        if (r.status == _Status.fail && !known.contains('${r.file}:${r.line}')) r
-    ];
-    final verbose = Platform.environment['HB_SUITE_VERBOSE'] != null;
-    if (verbose || unexpected.isNotEmpty) {
-      for (final r in unexpected.take(verbose ? 1000 : 40)) {
-        print('FAIL ${r.file}:${r.line}\n  ${r.detail}');
+          '${counts[2].toString().padLeft(4)}  ${counts[3].toString().padLeft(7)}',
+        );
       }
-    }
-    final dump = Platform.environment['HB_SUITE_DUMP'];
-    if (dump != null) {
-      File(dump).writeAsStringSync(const JsonEncoder.withIndent(' ').convert([
+      table.writeln(
+        '${'TOTAL'.padRight(38)} ${totals[0].toString().padLeft(4)}  '
+        '${totals[1].toString().padLeft(4)}  ${totals[2].toString().padLeft(4)}  '
+        '${totals[3].toString().padLeft(7)}',
+      );
+      print(table);
+      final unexpected = [
         for (final r in all)
-          {'file': r.file, 'line': r.line, 'status': r.status.name, 'detail': r.detail}
-      ]));
-    }
-    final fixed = [
-      for (final k in known)
-        if (!all.any((r) => '${r.file}:${r.line}' == k && r.status == _Status.fail)) k
-    ];
-    if (fixed.isNotEmpty) {
-      print('Known failures that no longer fail (remove them): ${fixed.join(', ')}');
-    }
-    expect(unexpected.map((r) => '${r.file}:${r.line}'), isEmpty,
-        reason: 'unexpected HarfBuzz suite failures');
-  },
-      skip: available ? false : 'HarfBuzz sources not found at $_hbSrc',
-      timeout: const Timeout(Duration(minutes: 10)));
+          if (r.status == _Status.fail &&
+              !known.contains('${r.file}:${r.line}'))
+            r,
+      ];
+      final verbose = Platform.environment['HB_SUITE_VERBOSE'] != null;
+      if (verbose || unexpected.isNotEmpty) {
+        for (final r in unexpected.take(verbose ? 1000 : 40)) {
+          print('FAIL ${r.file}:${r.line}\n  ${r.detail}');
+        }
+      }
+      final dump = Platform.environment['HB_SUITE_DUMP'];
+      if (dump != null) {
+        File(dump).writeAsStringSync(
+          const JsonEncoder.withIndent(' ').convert([
+            for (final r in all)
+              {
+                'file': r.file,
+                'line': r.line,
+                'status': r.status.name,
+                'detail': r.detail,
+              },
+          ]),
+        );
+      }
+      final fixed = [
+        for (final k in known)
+          if (!all.any(
+            (r) => '${r.file}:${r.line}' == k && r.status == _Status.fail,
+          ))
+            k,
+      ];
+      if (fixed.isNotEmpty) {
+        print(
+          'Known failures that no longer fail (remove them): ${fixed.join(', ')}',
+        );
+      }
+      expect(
+        unexpected.map((r) => '${r.file}:${r.line}'),
+        isEmpty,
+        reason: 'unexpected HarfBuzz suite failures',
+      );
+    },
+    skip: available ? false : 'HarfBuzz sources not found at $_hbSrc',
+    timeout: const Timeout(Duration(minutes: 10)),
+  );
 }

@@ -105,8 +105,11 @@ final class BidiParagraph {
   /// [baseLevel] forces the paragraph embedding level (0 = LTR, 1 = RTL).
   /// When null, rules P2–P3 pick it from the first strong character,
   /// falling back to [defaultLevel] (0 by default; pass 1 for "auto-RTL").
-  factory BidiParagraph.resolve(String text,
-      {int? baseLevel, int defaultLevel = 0}) {
+  factory BidiParagraph.resolve(
+    String text, {
+    int? baseLevel,
+    int defaultLevel = 0,
+  }) {
     if (baseLevel != null && baseLevel != 0 && baseLevel != 1) {
       throw ArgumentError.value(baseLevel, 'baseLevel', 'must be 0 or 1');
     }
@@ -146,7 +149,14 @@ final class BidiParagraph {
       }
       if (pe < m) pe++; // Include the separator.
       final level = BidiResolver._resolveInto(
-          classes, cps, ps, pe, baseLevel ?? -1, defaultLevel, cpLevels);
+        classes,
+        cps,
+        ps,
+        pe,
+        baseLevel ?? -1,
+        defaultLevel,
+        cpLevels,
+      );
       paras.add(BidiParagraphRange(cpStart[ps], cpStart[pe], level));
       if (m == 0) break;
       ps = pe;
@@ -201,8 +211,10 @@ final class BidiParagraph {
 
   void _checkLine(int start, int end) {
     if (start < 0 || end > text.length || start > end) {
-      throw RangeError('Invalid line range $start..$end for length '
-          '${text.length}');
+      throw RangeError(
+        'Invalid line range $start..$end for length '
+        '${text.length}',
+      );
     }
   }
 
@@ -348,14 +360,23 @@ abstract final class BidiResolver {
   /// levels after rules X1–I2; characters removed by X9 get
   /// [bidiRemovedLevel] when [markRemoved] is true, else the level of the
   /// preceding character.
-  static (int, Uint8List) resolveClasses(Uint8List classes,
-      {int paragraphLevel = -1,
-      int defaultLevel = 0,
-      Int32List? codePoints,
-      bool markRemoved = true}) {
+  static (int, Uint8List) resolveClasses(
+    Uint8List classes, {
+    int paragraphLevel = -1,
+    int defaultLevel = 0,
+    Int32List? codePoints,
+    bool markRemoved = true,
+  }) {
     final out = Uint8List(classes.length);
-    final level = _resolveInto(classes, codePoints, 0, classes.length,
-        paragraphLevel, defaultLevel, out);
+    final level = _resolveInto(
+      classes,
+      codePoints,
+      0,
+      classes.length,
+      paragraphLevel,
+      defaultLevel,
+      out,
+    );
     if (markRemoved) {
       for (var i = 0; i < classes.length; i++) {
         if (_isRemovedByX9(classes[i])) out[i] = bidiRemovedLevel;
@@ -436,8 +457,15 @@ abstract final class BidiResolver {
   // ---------------------------------------------------------------------
   // Core algorithm on one paragraph [ps, pe) of a code point array.
 
-  static int _resolveInto(Uint8List allClasses, Int32List? allCps, int ps,
-      int pe, int paragraphLevel, int defaultLevel, Uint8List outLevels) {
+  static int _resolveInto(
+    Uint8List allClasses,
+    Int32List? allCps,
+    int ps,
+    int pe,
+    int paragraphLevel,
+    int defaultLevel,
+    Uint8List outLevels,
+  ) {
     final n = pe - ps;
     final initial = Uint8List.sublistView(allClasses, ps, pe);
     final cps = allCps == null ? null : Int32List.sublistView(allCps, ps, pe);
@@ -527,8 +555,9 @@ abstract final class BidiResolver {
             } else {
               levels[i] = stLevel[top];
             }
-            final newLevel =
-                isRtl ? ((stLevel[top] + 1) | 1) : ((stLevel[top] + 2) & ~1);
+            final newLevel = isRtl
+                ? ((stLevel[top] + 1) | 1)
+                : ((stLevel[top] + 2) & ~1);
             if (newLevel <= maxBidiDepth &&
                 overflowIsolate == 0 &&
                 overflowEmbedding == 0) {
@@ -641,8 +670,22 @@ abstract final class BidiResolver {
           break;
         }
       }
-      _resolveSequence(initial, types, levels, resolved, cps, seqIdx,
-          seqTypes, len, paraLevel, kept, keptIndexOf, nk, prefL, prefR);
+      _resolveSequence(
+        initial,
+        types,
+        levels,
+        resolved,
+        cps,
+        seqIdx,
+        seqTypes,
+        len,
+        paraLevel,
+        kept,
+        keptIndexOf,
+        nk,
+        prefL,
+        prefR,
+      );
     }
 
     // Removed characters take the preceding character's level.
@@ -661,20 +704,21 @@ abstract final class BidiResolver {
   }
 
   static void _resolveSequence(
-      Uint8List initial,
-      Uint8List types,
-      Uint8List levels,
-      Uint8List resolved,
-      Int32List? cps,
-      Int32List seqIdx,
-      Uint8List t,
-      int len,
-      int paraLevel,
-      Int32List kept,
-      Int32List keptIndexOf,
-      int nk,
-      Int32List prefL,
-      Int32List prefR) {
+    Uint8List initial,
+    Uint8List types,
+    Uint8List levels,
+    Uint8List resolved,
+    Int32List? cps,
+    Int32List seqIdx,
+    Uint8List t,
+    int len,
+    int paraLevel,
+    Int32List kept,
+    Int32List keptIndexOf,
+    int nk,
+    Int32List prefL,
+    Int32List prefR,
+  ) {
     final first = seqIdx[0];
     final last = seqIdx[len - 1];
     final level = levels[first];
@@ -687,8 +731,12 @@ abstract final class BidiResolver {
     } else {
       nextLevel = levels[kept[lk + 1]];
     }
-    final sos = ((prevLevel > level ? prevLevel : level) & 1) == 1 ? _B.R : _B.L;
-    final eos = ((nextLevel > level ? nextLevel : level) & 1) == 1 ? _B.R : _B.L;
+    final sos = ((prevLevel > level ? prevLevel : level) & 1) == 1
+        ? _B.R
+        : _B.L;
+    final eos = ((nextLevel > level ? nextLevel : level) & 1) == 1
+        ? _B.R
+        : _B.L;
 
     for (var k = 0; k < len; k++) {
       t[k] = types[seqIdx[k]];
@@ -826,15 +874,16 @@ abstract final class BidiResolver {
   }
 
   static void _resolveBrackets(
-      Uint8List initial,
-      Int32List cps,
-      Int32List seqIdx,
-      Uint8List t,
-      int len,
-      int level,
-      int sos,
-      Int32List prefL,
-      Int32List prefR) {
+    Uint8List initial,
+    Int32List cps,
+    Int32List seqIdx,
+    Uint8List t,
+    int len,
+    int level,
+    int sos,
+    Int32List prefL,
+    Int32List prefR,
+  ) {
     // BD16.
     const maxStack = 63;
     final stackBracket = Int32List(maxStack);

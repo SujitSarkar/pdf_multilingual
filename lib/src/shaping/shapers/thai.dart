@@ -22,7 +22,9 @@ int _consonantType(int u) {
 const int _av = 0, _bv = 1, _t = 2, _notMark = 3;
 
 int _markType(int u) {
-  if (u == 0x0E31 || (u >= 0x0E34 && u <= 0x0E37) || u == 0x0E47 ||
+  if (u == 0x0E31 ||
+      (u >= 0x0E34 && u <= 0x0E37) ||
+      u == 0x0E47 ||
       (u >= 0x0E4D && u <= 0x0E4E)) {
     return _av;
   }
@@ -150,7 +152,8 @@ void _preprocessTextThai(ShapePlan plan, Buffer buffer, FontInstance font) {
 
     final end = buffer.outLen;
     final i2 = end - 2;
-    buffer.oVar2[i2] = (buffer.oVar2[i2] & 0xFFFF0000) |
+    buffer.oVar2[i2] =
+        (buffer.oVar2[i2] & 0xFFFF0000) |
         Gc.nonSpacingMark |
         (buffer.oVar2[i2] & (0xFF & ~UProps.maskGenCat));
 

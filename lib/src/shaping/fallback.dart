@@ -115,7 +115,10 @@ int _recategorizeCombiningClass(int u, int klass) {
 
 /// `_hb_ot_shape_fallback_mark_position_recategorize_marks`.
 void fallbackMarkPositionRecategorizeMarks(
-    ShapePlan plan, FontInstance font, Buffer buffer) {
+  ShapePlan plan,
+  FontInstance font,
+  Buffer buffer,
+) {
   for (var i = 0; i < buffer.len; i++) {
     if (buffer.generalCategory(i) == Gc.nonSpacingMark) {
       var cc = buffer.modifiedCombiningClass(i);
@@ -140,8 +143,14 @@ void _zeroMarkAdvances(Buffer buffer, int start, int end, bool adjust) {
 
 int _cdiv(int a, int b) => (a / b).truncate();
 
-void _positionMark(ShapePlan plan, FontInstance font, Buffer buffer,
-    GlyphExtents base, int i, int cc) {
+void _positionMark(
+  ShapePlan plan,
+  FontInstance font,
+  Buffer buffer,
+  GlyphExtents base,
+  int i,
+  int cc,
+) {
   final mark = font.extents(buffer.cp[i]);
   if (mark == null) return;
   final yGap = _cdiv(font.yScale, 16);
@@ -153,11 +162,13 @@ void _positionMark(ShapePlan plan, FontInstance font, Buffer buffer,
   if (cc == _doubleBelow || cc == _doubleAbove) {
     if (buffer.direction == Direction.ltr) {
       buffer.xOffset[i] = clampPos(
-          base.xBearing + base.width - _cdiv(mark.width, 2) - mark.xBearing);
+        base.xBearing + base.width - _cdiv(mark.width, 2) - mark.xBearing,
+      );
       done = true;
     } else if (buffer.direction == Direction.rtl) {
-      buffer.xOffset[i] =
-          clampPos(base.xBearing - _cdiv(mark.width, 2) - mark.xBearing);
+      buffer.xOffset[i] = clampPos(
+        base.xBearing - _cdiv(mark.width, 2) - mark.xBearing,
+      );
       done = true;
     }
   }
@@ -170,11 +181,13 @@ void _positionMark(ShapePlan plan, FontInstance font, Buffer buffer,
       case _attachedAboveRight:
       case _belowRight:
       case _aboveRight:
-        buffer.xOffset[i] =
-            clampPos(base.xBearing + base.width - mark.width - mark.xBearing);
+        buffer.xOffset[i] = clampPos(
+          base.xBearing + base.width - mark.width - mark.xBearing,
+        );
       default:
         buffer.xOffset[i] = clampPos(
-            base.xBearing + _cdiv(base.width - mark.width, 2) - mark.xBearing);
+          base.xBearing + _cdiv(base.width - mark.width, 2) - mark.xBearing,
+        );
     }
   }
 
@@ -205,8 +218,7 @@ void _positionMark(ShapePlan plan, FontInstance font, Buffer buffer,
         base.yBearing = satAdd(base.yBearing, yGap);
         base.height = satSub(base.height, yGap);
       }
-      buffer.yOffset[i] =
-          clampPos(base.yBearing - mark.yBearing - mark.height);
+      buffer.yOffset[i] = clampPos(base.yBearing - mark.yBearing - mark.height);
       if ((yGap > 0) != (buffer.yOffset[i] > 0)) {
         final correction = -_cdiv(buffer.yOffset[i], 2);
         base.yBearing = satAdd(base.yBearing, correction);
@@ -221,8 +233,14 @@ void _positionMark(ShapePlan plan, FontInstance font, Buffer buffer,
 GlyphExtents _copy(GlyphExtents e) =>
     GlyphExtents(e.xBearing, e.yBearing, e.width, e.height);
 
-void _positionAroundBase(ShapePlan plan, FontInstance font, Buffer buffer,
-    int base, int end, bool adjust) {
+void _positionAroundBase(
+  ShapePlan plan,
+  FontInstance font,
+  Buffer buffer,
+  int base,
+  int end,
+  bool adjust,
+) {
   Direction? horizDir;
   buffer.unsafeToBreak(base, end);
   final be = font.extents(buffer.cp[base]);
@@ -254,7 +272,9 @@ void _positionAroundBase(ShapePlan plan, FontInstance font, Buffer buffer,
       if (numLigComponents > 1) {
         final thisLigId = buffer.ligId(i);
         var thisLigComponent = buffer.ligComp(i) - 1;
-        if (ligId == 0 || ligId != thisLigId || thisLigComponent >= numLigComponents) {
+        if (ligId == 0 ||
+            ligId != thisLigId ||
+            thisLigComponent >= numLigComponents) {
           thisLigComponent = numLigComponents - 1;
         }
         if (lastLigComponent != thisLigComponent) {
@@ -266,18 +286,33 @@ void _positionAroundBase(ShapePlan plan, FontInstance font, Buffer buffer,
               horizDir = plan.direction;
             } else {
               final rtl = scriptIsRtl(plan.script);
-              horizDir = rtl == null ? null : (rtl ? Direction.rtl : Direction.ltr);
+              horizDir = rtl == null
+                  ? null
+                  : (rtl ? Direction.rtl : Direction.ltr);
             }
           }
           if (horizDir == Direction.ltr) {
-            componentExtents.xBearing = clampPos(componentExtents.xBearing +
-                _cdiv(thisLigComponent * componentExtents.width, numLigComponents));
+            componentExtents.xBearing = clampPos(
+              componentExtents.xBearing +
+                  _cdiv(
+                    thisLigComponent * componentExtents.width,
+                    numLigComponents,
+                  ),
+            );
           } else {
-            componentExtents.xBearing = clampPos(componentExtents.xBearing +
-                _cdiv((numLigComponents - 1 - thisLigComponent) * componentExtents.width,
-                    numLigComponents));
+            componentExtents.xBearing = clampPos(
+              componentExtents.xBearing +
+                  _cdiv(
+                    (numLigComponents - 1 - thisLigComponent) *
+                        componentExtents.width,
+                    numLigComponents,
+                  ),
+            );
           }
-          componentExtents.width = _cdiv(componentExtents.width, numLigComponents);
+          componentExtents.width = _cdiv(
+            componentExtents.width,
+            numLigComponents,
+          );
         }
       }
       final thisCombiningClass = buffer.modifiedCombiningClass(i);
@@ -302,8 +337,14 @@ void _positionAroundBase(ShapePlan plan, FontInstance font, Buffer buffer,
   }
 }
 
-void _positionCluster(ShapePlan plan, FontInstance font, Buffer buffer,
-    int start, int end, bool adjust) {
+void _positionCluster(
+  ShapePlan plan,
+  FontInstance font,
+  Buffer buffer,
+  int start,
+  int end,
+  bool adjust,
+) {
   if (end - start < 2) return;
   for (var i = start; i < end; i++) {
     if (!buffer.isUnicodeMark(i)) {
@@ -320,7 +361,11 @@ void _positionCluster(ShapePlan plan, FontInstance font, Buffer buffer,
 
 /// `_hb_ot_shape_fallback_mark_position`.
 void fallbackMarkPosition(
-    ShapePlan plan, FontInstance font, Buffer buffer, bool adjustOffsetsWhenZeroing) {
+  ShapePlan plan,
+  FontInstance font,
+  Buffer buffer,
+  bool adjustOffsetsWhenZeroing,
+) {
   var start = 0;
   final count = buffer.len;
   for (var i = 1; i < count; i++) {

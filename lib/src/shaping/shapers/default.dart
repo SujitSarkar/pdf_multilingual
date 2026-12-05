@@ -20,6 +20,8 @@ const Shaper arabicPlaceholder = Shaper(name: 'arabic', isPlaceholder: true);
 const Shaper indicPlaceholder = Shaper(name: 'indic', isPlaceholder: true);
 const Shaper khmerPlaceholder = Shaper(name: 'khmer', isPlaceholder: true);
 const Shaper myanmarPlaceholder = Shaper(name: 'myanmar', isPlaceholder: true);
-const Shaper myanmarZawgyiPlaceholder =
-    Shaper(name: 'myanmar_zawgyi', isPlaceholder: true);
+const Shaper myanmarZawgyiPlaceholder = Shaper(
+  name: 'myanmar_zawgyi',
+  isPlaceholder: true,
+);
 const Shaper usePlaceholder = Shaper(name: 'use', isPlaceholder: true);

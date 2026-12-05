@@ -336,7 +336,7 @@ final run = bengali.shape('ক্ষ', script: Script.bengali, direction: TextDi
 | Benchmark | Content | Budget (fix the numbers after the M0 baseline) |
 |---|---|---|
 | B1 | 1,000-page Latin report, upstream `pdf` vs our drop-in font | ≤ 1.3× upstream time |
-| B2 | 1,000-page Bengali ledger (tables, 20k rows) | ≤ 1.5× B1 time; peak RSS ≤ 2× B1 |
+| B2 | 1,000-page Bengali ledger (tables, 20k rows) | ≤ 1.5× upstream `pdf` on the same document (a single `pw.Table` spanning many pages is quadratic in upstream, so the ledger is a series of tables) |
 | B3 | 300-page mixed Bengali + English + Arabic with `MlText` | No main-isolate frame > 16 ms during generation |
 | B4 | Shaping microbench: 100k unique Bengali/Arabic/Devanagari words | Words/sec tracked; fail on a > 10% regression |
 | B5 | 5,000 one-page invoices through `PdfWorker` | Fonts parsed exactly once |

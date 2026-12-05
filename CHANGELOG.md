@@ -15,6 +15,8 @@ First release.
   right-to-left and mixed-direction text and for scripts written without
   spaces. Text flows across pages in `MultiPage`.
 - `Ml*` versions of `TableHelper.fromTextArray`, `Header`, `Paragraph`,
-  `Bullet`, `Watermark.text` and `TableOfContent`.
+  `Bullet`, `Watermark.text`, `TableOfContent`, `ChartLegend`, chart axis and
+  pie labels, and `TextField`.
 - `MultilingualPdf.generate` and `PdfWorker` build PDFs in background
-  isolates.
+  isolates. On the web they run on the main thread; shaping and PDF output
+  are tested in the browser.

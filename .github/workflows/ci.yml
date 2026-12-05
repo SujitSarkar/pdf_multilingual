@@ -61,8 +61,8 @@ jobs:
             curl -fsSL -o /tmp/UCD.zip https://www.unicode.org/Public/${UNICODE_VERSION}/ucd/UCD.zip
             unzip -q -o /tmp/UCD.zip -d $C/ucd
           fi
-          if [ ! -d $C/harfbuzz_src/harfbuzz ]; then
-            git clone -q --depth 1 --branch ${HB_VERSION} https://github.com/harfbuzz/harfbuzz.git $C/harfbuzz_src/harfbuzz
+          if [ ! -d $C/harfbuzz_src/harfbuzz-${HB_VERSION} ]; then
+            git clone -q --depth 1 --branch ${HB_VERSION} https://github.com/harfbuzz/harfbuzz.git $C/harfbuzz_src/harfbuzz-${HB_VERSION}
           fi
       - name: Install PDF verification tools (Linux)
         if: runner.os == 'Linux'
@@ -73,7 +73,7 @@ jobs:
       - run: dart test --reporter=expanded
       - name: Web compile and tests
         if: runner.os == 'Linux'
-        run: dart test -p chrome --tags web
+        run: dart test -p chrome test/web
 
   coverage:
     runs-on: ubuntu-latest
@@ -91,7 +91,7 @@ jobs:
           mkdir -p $C/ucd
           curl -fsSL -o /tmp/UCD.zip https://www.unicode.org/Public/${UNICODE_VERSION}/ucd/UCD.zip
           unzip -q -o /tmp/UCD.zip -d $C/ucd
-          git clone -q --depth 1 --branch ${HB_VERSION} https://github.com/harfbuzz/harfbuzz.git $C/harfbuzz_src/harfbuzz
+          git clone -q --depth 1 --branch ${HB_VERSION} https://github.com/harfbuzz/harfbuzz.git $C/harfbuzz_src/harfbuzz-${HB_VERSION}
           sudo apt-get update && sudo apt-get install -y poppler-utils qpdf mupdf-tools fonttools
       - run: dart pub global activate coverage
       - run: dart pub global run coverage:test_with_coverage -- --exclude-tags slow

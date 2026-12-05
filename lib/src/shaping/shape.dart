@@ -119,18 +119,23 @@ int guessScript(Buffer buffer) {
 FontInstance fontInstanceFor(OtFont font, ShapeOptions o) {
   final coords = o.variations.isEmpty
       ? const <int>[]
-      : font.normalizeVariations([for (final v in o.variations) (v.tag, v.value)]);
-  final key = 'font:${o.fontSizeX}:${o.fontSizeY}:${o.xPpem}:${o.yPpem}:'
+      : font.normalizeVariations([
+          for (final v in o.variations) (v.tag, v.value),
+        ]);
+  final key =
+      'font:${o.fontSizeX}:${o.fontSizeY}:${o.xPpem}:${o.yPpem}:'
       '${o.ptem}:${coords.join(',')}';
   final cached = font.shapingCache[key];
   if (cached is FontInstance) return cached;
-  final fi = FontInstance(font,
-      xScale: o.fontSizeX,
-      yScale: o.fontSizeY ?? o.fontSizeX,
-      xPpem: o.xPpem,
-      yPpem: o.yPpem,
-      ptem: o.ptem,
-      coords: coords);
+  final fi = FontInstance(
+    font,
+    xScale: o.fontSizeX,
+    yScale: o.fontSizeY ?? o.fontSizeX,
+    xPpem: o.xPpem,
+    yPpem: o.yPpem,
+    ptem: o.ptem,
+    coords: coords,
+  );
   if (font.shapingCache.length > 256) font.shapingCache.clear();
   font.shapingCache[key] = fi;
   return fi;
@@ -157,8 +162,14 @@ FontInstance shapeBuffer(OtFont font, Buffer buffer, ShapeOptions o) {
   buffer.direction = direction;
   final fi = fontInstanceFor(font, o);
   if (buffer.len == 0) return fi;
-  final plan = ShapePlan.create(font, direction, script, buffer.language, o.features,
-      fi.hasNonzeroCoords ? fi.coords : const []);
+  final plan = ShapePlan.create(
+    font,
+    direction,
+    script,
+    buffer.language,
+    o.features,
+    fi.hasNonzeroCoords ? fi.coords : const [],
+  );
   buffer.enter();
   otShapeInternal(plan, fi, buffer, o.features);
   buffer.leave();
@@ -167,8 +178,11 @@ FontInstance shapeBuffer(OtFont font, Buffer buffer, ShapeOptions o) {
 
 /// The shaper [shapeCodepoints] would use for [codepoints] with [options]
 /// (for diagnostics, e.g. to detect placeholder shapers).
-Shaper shaperFor(OtFont font, List<int> codepoints,
-    [ShapeOptions options = const ShapeOptions()]) {
+Shaper shaperFor(
+  OtFont font,
+  List<int> codepoints, [
+  ShapeOptions options = const ShapeOptions(),
+]) {
   final buffer = Buffer();
   for (var i = 0; i < codepoints.length; i++) {
     buffer.add(codepoints[i], i);
@@ -181,9 +195,14 @@ Shaper shaperFor(OtFont font, List<int> codepoints,
     direction = rtl == true ? Direction.rtl : Direction.ltr;
   }
   final fi = fontInstanceFor(font, options);
-  return ShapePlan.create(font, direction, script, canonicalLanguage(options.language),
-          options.features, fi.hasNonzeroCoords ? fi.coords : const [])
-      .shaper;
+  return ShapePlan.create(
+    font,
+    direction,
+    script,
+    canonicalLanguage(options.language),
+    options.features,
+    fi.hasNonzeroCoords ? fi.coords : const [],
+  ).shaper;
 }
 
 /// Shapes Unicode [codepoints] with HarfBuzz `hb-shape` semantics.
@@ -192,22 +211,31 @@ Shaper shaperFor(OtFont font, List<int> codepoints,
 /// `--utf8-clusters`). [preContext] / [postContext] are the code points
 /// before and after the text (`--unicodes-before` / `--unicodes-after`),
 /// nearest last / first respectively as in the source text.
-ShapedRun shapeCodepoints(OtFont font, List<int> codepoints,
-    {ShapeOptions options = const ShapeOptions(),
-    List<int>? clusters,
-    List<int> preContext = const [],
-    List<int> postContext = const []}) {
+ShapedRun shapeCodepoints(
+  OtFont font,
+  List<int> codepoints, {
+  ShapeOptions options = const ShapeOptions(),
+  List<int>? clusters,
+  List<int> preContext = const [],
+  List<int> postContext = const [],
+}) {
   final buffer = Buffer();
   buffer.ensure(codepoints.length + 1);
   for (var i = 0; i < codepoints.length; i++) {
     buffer.add(codepoints[i], clusters?[i] ?? i);
   }
-  for (var i = preContext.length - 1;
-      i >= 0 && buffer.context0.length < Buffer.contextLength;
-      i--) {
+  for (
+    var i = preContext.length - 1;
+    i >= 0 && buffer.context0.length < Buffer.contextLength;
+    i--
+  ) {
     buffer.context0.add(preContext[i]);
   }
-  for (var i = 0; i < postContext.length && buffer.context1.length < Buffer.contextLength; i++) {
+  for (
+    var i = 0;
+    i < postContext.length && buffer.context1.length < Buffer.contextLength;
+    i++
+  ) {
     buffer.context1.add(postContext[i]);
   }
   shapeBuffer(font, buffer, options);
@@ -217,15 +245,18 @@ ShapedRun shapeCodepoints(OtFont font, List<int> codepoints,
 /// Shapes `text[start..end)` (UTF-16 indices; the rest of [text] is used as
 /// context). Clusters in the result are UTF-16 indices into [text].
 /// Direction, script and language are guessed when omitted.
-ShapedRun shapeString(OtFont font, String text,
-    {int start = 0,
-    int? end,
-    Direction? direction,
-    int? script,
-    String? language,
-    List<Feature> features = const [],
-    List<Variation> variations = const [],
-    int clusterLevel = 0}) {
+ShapedRun shapeString(
+  OtFont font,
+  String text, {
+  int start = 0,
+  int? end,
+  Direction? direction,
+  int? script,
+  String? language,
+  List<Feature> features = const [],
+  List<Variation> variations = const [],
+  int clusterLevel = 0,
+}) {
   final e = end ?? text.length;
   RangeError.checkValidRange(start, e, text.length);
   final buffer = Buffer();
@@ -283,17 +314,19 @@ ShapedRun shapeString(OtFont font, String text,
     buffer.context1.add(u);
   }
   shapeBuffer(
-      font,
-      buffer,
-      ShapeOptions(
-          direction: direction,
-          script: script,
-          language: language,
-          features: features,
-          variations: variations,
-          clusterLevel: clusterLevel,
-          bot: start == 0,
-          eot: e == text.length));
+    font,
+    buffer,
+    ShapeOptions(
+      direction: direction,
+      script: script,
+      language: language,
+      features: features,
+      variations: variations,
+      clusterLevel: clusterLevel,
+      bot: start == 0,
+      eot: e == text.length,
+    ),
+  );
   return runFromBuffer(font, buffer);
 }
 
@@ -311,7 +344,8 @@ ShapedRun runFromBuffer(OtFont font, Buffer buffer) {
     yOffsets: Int32List.fromList(buffer.yOffset.sublist(0, n)),
     unitsPerEm: font.unitsPerEm,
     direction: direction,
-    flags: Uint32List.fromList(
-        [for (var i = 0; i < n; i++) buffer.mask[i] & GlyphFlags.defined]),
+    flags: Uint32List.fromList([
+      for (var i = 0; i < n; i++) buffer.mask[i] & GlyphFlags.defined,
+    ]),
   );
 }

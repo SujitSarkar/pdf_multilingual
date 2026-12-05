@@ -64,7 +64,12 @@ final class _Index {
 
 /// Parses a DICT in `b[start..end)`; calls [op] with each operator and its
 /// operands. Escaped operators are `256 + b1`.
-void _parseDict(Uint8List b, int start, int end, void Function(int op, List<double> args) op) {
+void _parseDict(
+  Uint8List b,
+  int start,
+  int end,
+  void Function(int op, List<double> args) op,
+) {
   final args = <double>[];
   var p = start;
   while (p < end) {
@@ -83,8 +88,11 @@ void _parseDict(Uint8List b, int start, int end, void Function(int op, List<doub
       p += 2;
     } else if (b0 == 29) {
       if (p + 4 > end) throw FontFormatException('CFF dict');
-      args.add(((b[p] << 24 | b[p + 1] << 16 | b[p + 2] << 8 | b[p + 3]).toSigned(32))
-          .toDouble());
+      args.add(
+        ((b[p] << 24 | b[p + 1] << 16 | b[p + 2] << 8 | b[p + 3]).toSigned(
+          32,
+        )).toDouble(),
+      );
       p += 4;
     } else if (b0 == 30) {
       // Real number: BCD nibbles up to 0xF.
@@ -227,7 +235,9 @@ final class Cff {
     var fdCount = 1;
     _Index? fdArrayIndex;
     if (_isCid) {
-      if (fdArray == 0 || fdSelect == 0) throw FontFormatException('CFF FDArray');
+      if (fdArray == 0 || fdSelect == 0) {
+        throw FontFormatException('CFF FDArray');
+      }
       fdArrayIndex = _Index.parse(b, fdArray, false);
       fdCount = fdArrayIndex.count;
       _fdSelectFormat = b[fdSelect];
@@ -241,7 +251,11 @@ final class Cff {
       if (f > 1) throw FontFormatException('CFF encoding');
     }
     _stringIndex = _Index.parse(b, topDictIndexAt + topDictIndex.size, false);
-    _globalSubrs = _Index.parse(b, topDictIndexAt + topDictIndex.size + _stringIndex.size, false);
+    _globalSubrs = _Index.parse(
+      b,
+      topDictIndexAt + topDictIndex.size + _stringIndex.size,
+      false,
+    );
     if (charStrings == 0) throw FontFormatException('CFF CharStrings');
     _charStrings = _Index.parse(b, charStrings, false);
     _numGlyphs = _charStrings.count;
@@ -291,7 +305,9 @@ final class Cff {
       }
     });
     _globalSubrs = _Index.parse(b, hdrSize + topLen, true);
-    if (charStrings == 0 || fdArray == 0) throw FontFormatException('CFF2 tables');
+    if (charStrings == 0 || fdArray == 0) {
+      throw FontFormatException('CFF2 tables');
+    }
     _charStrings = _Index.parse(b, charStrings, true);
     final fdArrayIndex = _Index.parse(b, fdArray, true);
     _numGlyphs = _charStrings.count;
@@ -300,12 +316,17 @@ final class Cff {
     }
     if (vstore != 0) {
       if (vstore + 2 > b.length) throw FontFormatException('CFF2 vstore');
-      _varStore = ItemVariationStore.parse(FontReader(ByteData.sublistView(b)), vstore + 2);
+      _varStore = ItemVariationStore.parse(
+        FontReader(ByteData.sublistView(b)),
+        vstore + 2,
+      );
     }
     if (fdSelect != 0) {
       _fdSelectFormat = b[fdSelect];
       _fdSelectAt = fdSelect;
-      if (_fdSelectFormat != 0 && _fdSelectFormat != 3 && _fdSelectFormat != 4) {
+      if (_fdSelectFormat != 0 &&
+          _fdSelectFormat != 3 &&
+          _fdSelectFormat != 4) {
         throw FontFormatException('CFF2 FDSelect');
       }
     }
@@ -359,7 +380,9 @@ final class Cff {
     final b = _b;
     final o = _charsetOffset + 1;
     if (_charsetFormat == 0) {
-      if (o + 2 * (_numGlyphs - 1) > b.length) throw FontFormatException('CFF charset0');
+      if (o + 2 * (_numGlyphs - 1) > b.length) {
+        throw FontFormatException('CFF charset0');
+      }
       return;
     }
     // Formats 1 and 2: ranges must cover numGlyphs - 1 glyphs exactly.
@@ -367,7 +390,9 @@ final class Cff {
     var remaining = _numGlyphs - 1;
     var p = o;
     while (remaining > 0) {
-      if (p + rangeSize > b.length) throw FontFormatException('CFF charset range');
+      if (p + rangeSize > b.length) {
+        throw FontFormatException('CFF charset range');
+      }
       final nLeft = _charsetFormat == 1 ? b[p + 2] : (b[p + 2] << 8 | b[p + 3]);
       if (remaining < nLeft + 1) throw FontFormatException('CFF charset range');
       remaining -= nLeft + 1;
@@ -384,7 +409,9 @@ final class Cff {
         case 0: // ISOAdobe
           return glyph <= 228 ? glyph : 0;
         case 1:
-          return glyph < cffExpertCharsetToSid.length ? cffExpertCharsetToSid[glyph] : 0;
+          return glyph < cffExpertCharsetToSid.length
+              ? cffExpertCharsetToSid[glyph]
+              : 0;
         case 2:
           return glyph < cffExpertSubsetCharsetToSid.length
               ? cffExpertSubsetCharsetToSid[glyph]
@@ -448,7 +475,9 @@ final class Cff {
 
   /// Glyph name (CFF1 non-CID fonts only), or null.
   String? glyphName(int glyph) {
-    if (!_valid || isCff2 || _isCid || glyph < 0 || glyph >= _numGlyphs) return null;
+    if (!_valid || isCff2 || _isCid || glyph < 0 || glyph >= _numGlyphs) {
+      return null;
+    }
     final sid = _glyphToSidOf(glyph);
     if (sid < cffStdStrings.length) {
       final s = cffStdStrings[sid];
@@ -526,6 +555,16 @@ final class Cff {
       hasY ? f32(it.maxY) : 0.0,
     );
   }
+
+  /// The base and accent glyphs of [glyph] when it is drawn with the
+  /// deprecated `seac` form of `endchar` (CFF1 only), else null.
+  (int, int)? seacComponents(int glyph) {
+    if (!_valid || isCff2 || glyph < 0 || glyph >= _numGlyphs) return null;
+    final it = _interp ??= _CharStringInterp(this);
+    it.run(glyph, const [], false);
+    final base = it.seacBase, accent = it.seacAccent;
+    return base > 0 && accent > 0 ? (base, accent) : null;
+  }
 }
 
 /// Type 2 charstring interpreter computing bounds (control points included),
@@ -574,6 +613,10 @@ final class _CharStringInterp {
   int _regionCount = 0;
   Float64List _scalars = Float64List(0);
 
+  /// Component glyphs of the last `seac` seen by [run] (-1: none).
+  int seacBase = -1;
+  int seacAccent = -1;
+
   static int _bias(int n) => n < 1240 ? 107 : (n < 33900 ? 1131 : 32768);
 
   /// Interprets [glyph]; on success the bounds are in min/max fields
@@ -598,6 +641,8 @@ final class _CharStringInterp {
     _hintmaskSize = 0;
     _processedWidth = false;
     _inSeac = inSeac;
+    seacBase = -1;
+    seacAccent = -1;
     if (s < 0) {
       _pos = 0;
       _end = 0;
@@ -652,7 +697,9 @@ final class _CharStringInterp {
   void _clear() => _count = 0;
 
   static int _toInt(double v) {
-    if (!(v >= _intMin && v <= _intMax)) return v < 0 ? _intMin : (v > 0 ? _intMax : 0);
+    if (!(v >= _intMin && v <= _intMax)) {
+      return v < 0 ? _intMin : (v > 0 ? _intMax : 0);
+    }
     return v.truncate();
   }
 
@@ -718,8 +765,12 @@ final class _CharStringInterp {
       case 255: // fixedcs
         if (_pos + 4 <= _end) {
           final b = cff._b;
-          final v = (b[_pos] << 24 | b[_pos + 1] << 16 | b[_pos + 2] << 8 | b[_pos + 3])
-              .toSigned(32);
+          final v =
+              (b[_pos] << 24 |
+                      b[_pos + 1] << 16 |
+                      b[_pos + 2] << 8 |
+                      b[_pos + 3])
+                  .toSigned(32);
           _push(v / 65536.0);
           _pos += 4;
         }
@@ -883,7 +934,9 @@ final class _CharStringInterp {
     if (!_seenBlend) {
       _regionCount = cff._varStore.regionIndexCount(_ivs);
       if (_doBlend) {
-        if (_scalars.length != _regionCount) _scalars = Float64List(_regionCount);
+        if (_scalars.length != _regionCount) {
+          _scalars = Float64List(_regionCount);
+        }
         cff._varStore.regionScalars(_ivs, _coords, _scalars);
       }
       _seenBlend = true;
@@ -918,6 +971,8 @@ final class _CharStringInterp {
     final dx = _stack[n - 4], dy = _stack[n - 3];
     final base = cff._stdCodeToGlyphOf(_toInt(_stack[n - 2]));
     final accent = cff._stdCodeToGlyphOf(_toInt(_stack[n - 1]));
+    seacBase = base;
+    seacAccent = accent;
     if (_inSeac || base == 0 || accent == 0) {
       _error = true;
       return;
@@ -927,7 +982,10 @@ final class _CharStringInterp {
       _error = true;
       return;
     }
-    final bMinX = sub.minX, bMinY = sub.minY, bMaxX = sub.maxX, bMaxY = sub.maxY;
+    final bMinX = sub.minX,
+        bMinY = sub.minY,
+        bMaxX = sub.maxX,
+        bMaxY = sub.maxY;
     if (!sub.run(accent, const [], true)) {
       _error = true;
       return;
@@ -983,7 +1041,14 @@ final class _CharStringInterp {
     _update(x, y);
   }
 
-  void _curve(double x1, double y1, double x2, double y2, double x3, double y3) {
+  void _curve(
+    double x1,
+    double y1,
+    double x2,
+    double y2,
+    double x3,
+    double y3,
+  ) {
     if (!_pathOpen) {
       _pathOpen = true;
       _update(_x, _y);
@@ -1207,8 +1272,20 @@ final class _CharStringInterp {
 
   void _hvcurveto() => _alternatingCurve(false);
 
-  void _curve2(double x1, double y1, double x2, double y2, double x3, double y3, double x4,
-      double y4, double x5, double y5, double x6, double y6) {
+  void _curve2(
+    double x1,
+    double y1,
+    double x2,
+    double y2,
+    double x3,
+    double y3,
+    double x4,
+    double y4,
+    double x5,
+    double y5,
+    double x6,
+    double y6,
+  ) {
     _curve(x1, y1, x2, y2, x3, y3);
     _curve(x4, y4, x5, y5, x6, y6);
   }

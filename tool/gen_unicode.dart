@@ -340,6 +340,16 @@ void main(List<String> args) {
   final target = File('lib/src/unicode/tables.g.dart');
   target.parent.createSync(recursive: true);
   target.writeAsStringSync(out.toString());
+  // Formatted, so `dart format --set-exit-if-changed` and the CI
+  // up-to-date check agree.
+  final fmt = Process.runSync(Platform.resolvedExecutable, [
+    'format',
+    target.path,
+  ]);
+  if (fmt.exitCode != 0) {
+    stderr.write(fmt.stderr);
+    exit(fmt.exitCode);
+  }
   stdout.writeln(
     'Unicode $version tables: $total trie bytes, '
     '${target.lengthSync()} source bytes -> ${target.path}',

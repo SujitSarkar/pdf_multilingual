@@ -52,7 +52,7 @@ DrawStringState? readDrawStringState(PdfStream s, {int maxScan = 2048}) {
   double? size;
   var tc = 0.0;
   var ts = 0.0;
-  final stack = <double>[];
+  var last = double.nan; // last operand; NaN when there is none
   var i = bt + 2;
   while (i < end) {
     final c = buf[i];
@@ -71,30 +71,70 @@ DrawStringState? readDrawStringState(PdfStream s, {int maxScan = 2048}) {
     while (i < end && !_isWhite(buf[i]) && buf[i] != 0x5B && buf[i] != 0x25) {
       i++;
     }
-    final tok = String.fromCharCodes(buf, t0, i);
-    if (tok.startsWith('/')) continue;
-    final v = double.tryParse(tok);
+    if (c == 0x2F /* / */ ) continue; // a name (the font resource)
+    final v = _number(buf, t0, i);
     if (v != null) {
-      stack.add(v);
+      last = v;
       continue;
     }
-    switch (tok) {
-      case 'Tf':
-        if (stack.isNotEmpty) size = stack.last;
-      case 'Tc':
-        if (stack.isNotEmpty) tc = stack.last;
-      case 'Ts':
-        if (stack.isNotEmpty) ts = stack.last;
-      case 'Tw' || 'Tz' || 'Tr' || 'Td' || 'TL' || 'Tm' || 'T*':
-        break;
+    // Operators drawString writes: two bytes, 'T' and one of f c s w z r d L m *.
+    if (i - t0 != 2 || c != 0x54 /* T */ ) return null;
+    switch (buf[t0 + 1]) {
+      case 0x66: // Tf
+        if (!last.isNaN) size = last;
+      case 0x63: // Tc
+        if (!last.isNaN) tc = last;
+      case 0x73: // Ts
+        if (!last.isNaN) ts = last;
+      case 0x77 || 0x7A || 0x72 || 0x64 || 0x4C || 0x6D || 0x2A:
+        break; // Tw Tz Tr Td TL Tm T*
       default:
         // Something drawString doesn't write: not its prologue.
         return null;
     }
-    stack.clear();
+    last = double.nan;
   }
   if (size == null) return null;
   return DrawStringState(size, tc, ts);
+}
+
+const _pow10 = [
+  1.0, 10.0, 100.0, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, //
+  1e12, 1e13, 1e14, 1e15, 1e16, 1e17, 1e18, 1e19, 1e20, 1e21, 1e22,
+];
+
+/// Parses the PDF number in `buf[start..end)` (optional sign, digits, at
+/// most one point; what `PdfNum` writes), or returns null. Exact: an integer
+/// mantissa below 2^53 divided by an exact power of ten is correctly
+/// rounded, as `double.parse` is. Longer numbers fall back to it.
+double? _number(List<int> buf, int start, int end) {
+  var i = start;
+  var neg = false;
+  if (i < end && (buf[i] == 0x2D || buf[i] == 0x2B)) {
+    neg = buf[i] == 0x2D;
+    i++;
+  }
+  var mantissa = 0;
+  var digits = 0;
+  var scale = -1; // digits after the point; -1 before it
+  for (; i < end; i++) {
+    final c = buf[i];
+    if (c >= 0x30 && c <= 0x39) {
+      mantissa = mantissa * 10 + (c - 0x30);
+      digits++;
+      if (scale >= 0) scale++;
+    } else if (c == 0x2E && scale < 0) {
+      scale = 0;
+    } else {
+      return null;
+    }
+  }
+  if (digits == 0) return null;
+  if (digits > 15 || scale > 22) {
+    return double.tryParse(String.fromCharCodes(buf, start, end));
+  }
+  final v = scale > 0 ? mantissa / _pow10[scale] : mantissa.toDouble();
+  return neg ? -v : v;
 }
 
 bool _isWhite(int c) =>
@@ -105,10 +145,15 @@ bool _isWhite(int c) =>
 /// the first `s.offset` bytes are meaningful. If a future pdf version passes
 /// a copy instead, this still works (just slower).
 List<int> _peek(PdfStream s) {
-  final p = _Peek();
+  final p = _peeker;
   p.putStream(s);
-  return p.captured ?? Uint8List(0);
+  final out = p.captured ?? Uint8List(0);
+  p.captured = null;
+  return out;
 }
+
+// One instance: constructing a PdfStream allocates its buffer.
+final _peeker = _Peek();
 
 final class _Peek extends PdfStream {
   List<int>? captured;

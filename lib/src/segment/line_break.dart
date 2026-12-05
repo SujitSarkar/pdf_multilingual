@@ -219,10 +219,8 @@ final class LineBreaker {
     }
     // LB3: always break at the end; mandatory after a hard break.
     final lastC = icls[nItems - 1];
-    flags[n] = (lastC == _L.BK ||
-            lastC == _L.CR ||
-            lastC == _L.LF ||
-            lastC == _L.NL)
+    flags[n] =
+        (lastC == _L.BK || lastC == _L.CR || lastC == _L.LF || lastC == _L.NL)
         ? 2
         : 1;
 
@@ -286,8 +284,15 @@ bool _isAkLike(int c, int f) =>
     c == _L.AK || c == _L.AS || (f & _fDottedCircle != 0);
 
 /// Decision between items k-1 and k: 0 no break, 1 break, 2 mandatory.
-int _decide(int k, int n, Uint8List icls, Uint8List iflags, Int32List prevNonSp,
-    Uint8List numSeq, Int32List riRun) {
+int _decide(
+  int k,
+  int n,
+  Uint8List icls,
+  Uint8List iflags,
+  Int32List prevNonSp,
+  Uint8List numSeq,
+  Int32List riRun,
+) {
   final a = icls[k - 1];
   final b = icls[k];
   final af = iflags[k - 1];
@@ -377,11 +382,7 @@ int _decide(int k, int n, Uint8List icls, Uint8List iflags, Int32List prevNonSp,
   if ((a == _L.HY || a == _L.HH) && (b == _L.AL || b == _L.HL)) {
     if (k - 2 < 0) return 0;
     final x = icls[k - 2];
-    if (_isHard(x) ||
-        x == _L.SP ||
-        x == _L.ZW ||
-        x == _L.CB ||
-        x == _L.GL) {
+    if (_isHard(x) || x == _L.SP || x == _L.ZW || x == _L.CB || x == _L.GL) {
       return 0;
     }
   }
@@ -429,8 +430,7 @@ int _decide(int k, int n, Uint8List icls, Uint8List iflags, Int32List prevNonSp,
     if (numSeq[k - 1] != 0) return 0;
   }
   // LB26.
-  if (a == _L.JL &&
-      (b == _L.JL || b == _L.JV || b == _L.H2 || b == _L.H3)) {
+  if (a == _L.JL && (b == _L.JL || b == _L.JV || b == _L.H2 || b == _L.H3)) {
     return 0;
   }
   if ((a == _L.JV || a == _L.H2) && (b == _L.JV || b == _L.JT)) return 0;
@@ -476,15 +476,16 @@ int _decide(int k, int n, Uint8List icls, Uint8List iflags, Int32List prevNonSp,
 }
 
 /// Break opportunities of [text] with the default [LineBreaker].
-List<LineBreakOpportunity> findLineBreaks(String text,
-        {WordSegmenter? wordSegmenter,
-        bool breakSaAtClusters = false,
-        bool respectGraphemeClusters = true}) =>
-    LineBreaker(
-      wordSegmenter: wordSegmenter,
-      breakSaAtClusters: breakSaAtClusters,
-      respectGraphemeClusters: respectGraphemeClusters,
-    ).breaks(text);
+List<LineBreakOpportunity> findLineBreaks(
+  String text, {
+  WordSegmenter? wordSegmenter,
+  bool breakSaAtClusters = false,
+  bool respectGraphemeClusters = true,
+}) => LineBreaker(
+  wordSegmenter: wordSegmenter,
+  breakSaAtClusters: breakSaAtClusters,
+  respectGraphemeClusters: respectGraphemeClusters,
+).breaks(text);
 
 /// Splits one line of text into segments for `pw.RichText(lineSplitter:)`
 /// of the `pdf` package.
@@ -505,8 +506,10 @@ List<LineBreakOpportunity> findLineBreaks(String text,
 ///
 /// `pw.RichText` splits at `\n` before calling the splitter; other mandatory
 /// breaks (e.g. U+2028) also end a segment here.
-List<String> splitLineForPdf(String line,
-    {LineBreaker breaker = const LineBreaker()}) {
+List<String> splitLineForPdf(
+  String line, {
+  LineBreaker breaker = const LineBreaker(),
+}) {
   if (line.isEmpty) return <String>[];
   final out = <String>[];
   var start = 0;

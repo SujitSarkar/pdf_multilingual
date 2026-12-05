@@ -20,7 +20,8 @@ final class NormalizeContext {
   final FontInstance font;
 
   /// `decompose_unicode`.
-  static (int, int)? decomposeUnicode(NormalizeContext c, int ab) => props.decompose(ab);
+  static (int, int)? decomposeUnicode(NormalizeContext c, int ab) =>
+      props.decompose(ab);
 
   /// `compose_unicode`.
   static int? composeUnicode(NormalizeContext c, int a, int b) {
@@ -154,7 +155,10 @@ void _handleVariationSelectorCluster(NormalizeContext c, int end) {
   final font = c.font;
   while (buffer.idx < end - 1 && buffer.successful) {
     if (uf.isVariationSelector(buffer.cp[buffer.idx + 1])) {
-      final vg = font.variationGlyph(buffer.cp[buffer.idx], buffer.cp[buffer.idx + 1]);
+      final vg = font.variationGlyph(
+        buffer.cp[buffer.idx],
+        buffer.cp[buffer.idx + 1],
+      );
       if (vg != null) {
         buffer.var1[buffer.idx] = vg;
         final unicode = buffer.cp[buffer.idx];
@@ -188,7 +192,11 @@ void _handleVariationSelectorCluster(NormalizeContext c, int end) {
   }
 }
 
-void _decomposeMultiCharCluster(NormalizeContext c, int end, bool shortCircuit) {
+void _decomposeMultiCharCluster(
+  NormalizeContext c,
+  int end,
+  bool shortCircuit,
+) {
   final buffer = c.buffer;
   for (var i = buffer.idx; i < end && buffer.successful; i++) {
     if (uf.isVariationSelector(buffer.cp[i])) {
@@ -210,7 +218,8 @@ void otShapeNormalize(ShapePlan plan, Buffer buffer, FontInstance font) {
   }
   final c = NormalizeContext(plan, buffer, font);
   final alwaysShortCircuit = mode == NormalizationMode.none;
-  final mightShortCircuit = alwaysShortCircuit ||
+  final mightShortCircuit =
+      alwaysShortCircuit ||
       (mode != NormalizationMode.decomposed &&
           mode != NormalizationMode.composedDiacriticsNoShortCircuit);
 
@@ -263,8 +272,12 @@ void otShapeNormalize(ShapePlan plan, Buffer buffer, FontInstance font) {
       i = end;
       continue;
     }
-    buffer.sort(i, end,
-        (a, b) => buffer.modifiedCombiningClass(a) - buffer.modifiedCombiningClass(b));
+    buffer.sort(
+      i,
+      end,
+      (a, b) =>
+          buffer.modifiedCombiningClass(a) - buffer.modifiedCombiningClass(b),
+    );
     final rm = plan.shaper.reorderMarks;
     if (rm != null) rm(plan, buffer, i, end);
     i = end;
@@ -294,7 +307,10 @@ void otShapeNormalize(ShapePlan plan, Buffer buffer, FontInstance font) {
         final prevCc = _outCc(buffer, buffer.outLen - 1);
         final curCc = buffer.modifiedCombiningClass(buffer.idx);
         if (starter == buffer.outLen - 1 || prevCc < curCc) {
-          final composed = c.compose(buffer.oCp[starter], buffer.cp[buffer.idx]);
+          final composed = c.compose(
+            buffer.oCp[starter],
+            buffer.cp[buffer.idx],
+          );
           if (composed != null) {
             final glyph = font.nominalGlyph(composed);
             if (glyph != null) {

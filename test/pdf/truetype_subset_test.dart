@@ -68,7 +68,18 @@ void main() {
       for (final t in ['GSUB', 'GPOS', 'GDEF', 'kern', 'DSIG']) {
         expect(s2.has(t), isFalse, reason: t);
       }
-      for (final t in ['head', 'hhea', 'hmtx', 'maxp', 'loca', 'glyf', 'post', 'cmap', 'name', 'OS/2']) {
+      for (final t in [
+        'head',
+        'hhea',
+        'hmtx',
+        'maxp',
+        'loca',
+        'glyf',
+        'post',
+        'cmap',
+        'name',
+        'OS/2',
+      ]) {
         expect(s2.has(t), isTrue, reason: t);
       }
       expect(s2.table('post')!.u32(0), 0x00030000);
@@ -108,7 +119,8 @@ void main() {
     test('loads in fontTools with valid checksums', () {
       final out = sub.subset(glyphs);
       final path = writeTemp('bn_subset.ttf', out);
-      final res = fontTools(r'''
+      final res = fontTools(
+        r'''
 import sys
 from fontTools.ttLib import TTFont
 f = TTFont(sys.argv[1], checkChecksums=2)
@@ -122,7 +134,9 @@ for i in range(0, len(data), 4):
     s = (s + int.from_bytes(data[i:i+4], 'big')) & 0xFFFFFFFF
 print(hex(s))
 print(sorted(f.keys()))
-''', [path]);
+''',
+        [path],
+      );
       final lines = res.trim().split('\n');
       expect(lines[1], '0xb1b0afba');
       expect(lines[2], contains("'glyf'"));

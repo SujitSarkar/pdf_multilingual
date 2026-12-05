@@ -19,9 +19,14 @@ const int maxSyllableLength = 64;
 /// `hb_syllabic_insert_dotted_circles`: inserts U+25CC before each broken
 /// syllable (of type [brokenSyllableType]), after any leading glyphs of
 /// [rephaCategory]. Returns whether the buffer was processed.
-bool insertDottedCircles(FontInstance font, Buffer buffer, int brokenSyllableType,
-    int dottedCircleCategory,
-    {int rephaCategory = -1, int dottedCirclePosition = -1}) {
+bool insertDottedCircles(
+  FontInstance font,
+  Buffer buffer,
+  int brokenSyllableType,
+  int dottedCircleCategory, {
+  int rephaCategory = -1,
+  int dottedCirclePosition = -1,
+}) {
   if ((buffer.flags & BufferFlags.doNotInsertDottedCircle) != 0) return false;
   if ((buffer.scratchFlags & ScratchFlags.hasBrokenSyllable) == 0) return false;
   final glyph = font.nominalGlyph(0x25CC);
@@ -94,4 +99,5 @@ void _recordCutSlow(Buffer buffer, int start, int end) {
 
 /// `hb_syllabic_clear_var`, usable as a GSUB pause: the syllable byte is
 /// released (nothing to do in this port). Returns false (no change).
-bool clearSyllableVar(ShapePlan plan, FontInstance font, Buffer buffer) => false;
+bool clearSyllableVar(ShapePlan plan, FontInstance font, Buffer buffer) =>
+    false;

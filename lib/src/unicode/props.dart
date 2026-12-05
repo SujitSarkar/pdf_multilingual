@@ -107,8 +107,7 @@ List<int> scriptExtensions(int cp) {
   return i == 0 ? [_script[cp]] : _scxSets[i];
 }
 
-bool _isMarkGc(int gc) =>
-    gc == GC.Mn || gc == GC.Mc || gc == GC.Me;
+bool _isMarkGc(int gc) => gc == GC.Mn || gc == GC.Mc || gc == GC.Me;
 
 /// Whether [cp] is a combining mark (Mn, Mc or Me).
 bool isMark(int cp) => _isMarkGc(_gc[cp]);
@@ -189,11 +188,18 @@ const int _sCount = _lCount * _nCount;
 /// Canonical composition of `a` + `b`, or null. Includes Hangul.
 int? compose(int a, int b) {
   // Hangul LV / LVT.
-  if (a >= _lBase && a < _lBase + _lCount && b >= _vBase && b < _vBase + _vCount) {
+  if (a >= _lBase &&
+      a < _lBase + _lCount &&
+      b >= _vBase &&
+      b < _vBase + _vCount) {
     return _sBase + ((a - _lBase) * _vCount + (b - _vBase)) * _tCount;
   }
   final si = a - _sBase;
-  if (si >= 0 && si < _sCount && si % _tCount == 0 && b > _tBase && b < _tBase + _tCount) {
+  if (si >= 0 &&
+      si < _sCount &&
+      si % _tCount == 0 &&
+      b > _tBase &&
+      b < _tBase + _tCount) {
     return a + (b - _tBase);
   }
   var lo = 0;
