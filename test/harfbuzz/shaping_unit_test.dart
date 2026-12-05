@@ -164,13 +164,13 @@ void main() {
         indicShaper,
         khmerShaper,
         myanmarShaper,
-        useShaper,
       ]) {
         expect(s.isPlaceholder, isTrue, reason: s.name);
       }
       for (final s in [defaultShaper, hebrewShaper, hangulShaper, thaiShaper]) {
         expect(s.isPlaceholder, isFalse, reason: s.name);
       }
+      expect(useShaper.isPlaceholder, isFalse, reason: useShaper.name);
     });
 
     test('shaperFor picks the plan shaper', () {
