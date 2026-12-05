@@ -171,8 +171,7 @@ List<ScriptRun> itemizeScripts(String text, [int start = 0, int? end]) {
   final nextReal = List<int>.filled(m + 1, _S.Zyyy);
   for (var i = m - 1; i >= 0; i--) {
     final s = scripts[i];
-    nextReal[i] =
-        _isRealScript(s) && !isMark(cps[i]) ? s : nextReal[i + 1];
+    nextReal[i] = _isRealScript(s) && !isMark(cps[i]) ? s : nextReal[i + 1];
   }
 
   final runs = <ScriptRun>[];
@@ -210,7 +209,9 @@ List<ScriptRun> itemizeScripts(String text, [int start = 0, int? end]) {
         } else if (sc == _S.Zinh) {
           final scx = scriptExtensions(cp);
           if (scx.isNotEmpty && _isRealScript(scx.first)) {
-            pending = _narrow(pending, scx);
+            // Keep the previous constraint if this one contradicts it.
+            final narrowed = _narrow(pending, scx);
+            if (narrowed.isNotEmpty) pending = narrowed;
           }
         }
       }
@@ -256,7 +257,8 @@ List<ScriptRun> itemizeScripts(String text, [int start = 0, int? end]) {
       final narrowed = _narrow(pending, scx);
       if (narrowed.isEmpty) {
         // Incompatible constraints: close the leading run.
-        resolveLeading(pending!.first);
+        if (pending != null && pending.isNotEmpty)
+          resolveLeading(pending.first);
         startRun(at, _unresolved);
         pending = List<int>.of(scx);
       } else {
@@ -267,7 +269,7 @@ List<ScriptRun> itemizeScripts(String text, [int start = 0, int? end]) {
 
     // Rule 1: real scripts.
     if (cur == _unresolved) {
-      if (pending == null || pending.contains(sc)) {
+      if (pending == null || pending.isEmpty || pending.contains(sc)) {
         resolveLeading(sc);
       } else {
         final scx = scriptExtensions(cp);
@@ -287,12 +289,17 @@ List<ScriptRun> itemizeScripts(String text, [int start = 0, int? end]) {
     if (scx.contains(cur)) continue;
     startRun(at, sc);
   }
-  final last = cur == _unresolved ? (pending?.first ?? _S.Zyyy) : cur;
+  final last = cur == _unresolved
+      ? (pending == null || pending.isEmpty ? _S.Zyyy : pending.first)
+      : cur;
   runs.add(ScriptRun(runStart, e, last));
   return runs;
 }
 
 List<int> _narrow(List<int>? pending, List<int> scx) {
   if (pending == null) return List<int>.of(scx);
-  return [for (final s in pending) if (scx.contains(s)) s];
+  return [
+    for (final s in pending)
+      if (scx.contains(s)) s,
+  ];
 }

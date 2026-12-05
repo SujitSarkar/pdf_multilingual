@@ -13,6 +13,20 @@ List<(String, String)> runs(String text) => [
     ];
 
 void main() {
+  test('contradicting Script_Extensions before the first real script', () {
+    // U+060C (Common, scx Arab…) then U+0952 (Inherited, scx Beng/Deva…)
+    // leave no common candidate; this used to throw "No element".
+    for (final t in ['\u060C\u0952\u0915', '\u060C\u0952', '\u0952\u060C\u0915',
+        '\u0335\n\u064B*\u036A\u200E\u0934']) {
+      final runs = itemizeScripts(t, 0, t.length).toList();
+      expect(runs.first.start, 0);
+      expect(runs.last.end, t.length);
+      for (var i = 1; i < runs.length; i++) {
+        expect(runs[i].start, runs[i - 1].end);
+      }
+    }
+  });
+
   group('itemizeScripts', () {
     test('empty string', () {
       expect(itemizeScripts(''), isEmpty);
