@@ -190,8 +190,9 @@ final class CffSubsetter {
     if (charset != null || predefinedCharset != null) topSize += 6;
     topSize += 6; // CharStrings
     if (!isCidKeyed) topSize += 11; // Private size offset
-    if (isCidKeyed)
+    if (isCidKeyed) {
       topSize += 7 + 7 + 7; // CIDCount, FDArray, FDSelect (escaped ops)
+    }
     final topIndexSize = _indexSize([topSize]);
 
     var pos =
