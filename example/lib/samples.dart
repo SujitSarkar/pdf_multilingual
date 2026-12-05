@@ -106,6 +106,8 @@ Future<Uint8List> arabicReport(FontBytes fonts) {
   return doc.save();
 }
 
+const _rtl = {'العربية', 'اردو'};
+
 /// One font per script, with fallback chosen per character.
 Future<Uint8List> manyLanguages(FontBytes fonts) {
   final all = [
@@ -129,6 +131,7 @@ Future<Uint8List> manyLanguages(FontBytes fonts) {
     'ไทย': 'ภาษาไทย\u200Bไม่มี\u200Bการ\u200Bเว้นวรรค\u200Bระหว่าง\u200Bคำ',
     'ខ្មែរ': 'ភាសាខ្មែរគឺជាភាសាផ្លូវការរបស់ប្រទេសកម្ពុជា។',
     'العربية': 'اللغة العربية جميلة.',
+    'اردو': 'اردو ایک خوبصورت زبان ہے۔',
   };
   final doc = pw.Document();
   doc.addPage(
@@ -137,8 +140,16 @@ Future<Uint8List> manyLanguages(FontBytes fonts) {
         crossAxisAlignment: pw.CrossAxisAlignment.stretch,
         children: [
           for (final e in lines.entries) ...[
-            MlText(e.key, style: style.copyWith(fontSize: 10, color: PdfColors.grey700)),
-            MlText(e.value, style: style),
+            MlText(
+              e.key,
+              style: style.copyWith(fontSize: 10, color: PdfColors.grey700),
+              textDirection: _rtl.contains(e.key) ? pw.TextDirection.rtl : null,
+            ),
+            MlText(
+              e.value,
+              style: style,
+              textDirection: _rtl.contains(e.key) ? pw.TextDirection.rtl : null,
+            ),
             pw.SizedBox(height: 10),
           ],
         ],

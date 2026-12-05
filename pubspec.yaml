@@ -2,9 +2,16 @@ name: pdf_multilingual
 description: >-
   Create PDFs in any language: Bengali, Hindi, Arabic, Urdu, Tamil, Thai,
   Khmer and more. Pure-Dart OpenType text shaping for the pdf package.
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/SujitSarkar/pdf_multilingual
 issue_tracker: https://github.com/SujitSarkar/pdf_multilingual/issues
+screenshots:
+  - description: 'Bengali, Hindi, Tamil, Thai, Khmer, Arabic and Urdu on one PDF page.'
+    path: screenshots/many_languages.webp
+  - description: 'A Bengali invoice built with the plain pdf widgets and a multilingual font.'
+    path: screenshots/bengali_invoice.webp
+  - description: 'An Arabic and Urdu report: right-to-left text, a mirrored table and bullets.'
+    path: screenshots/arabic_urdu_rtl.webp
 topics:
   - pdf
   - unicode

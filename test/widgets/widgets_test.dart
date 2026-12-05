@@ -124,7 +124,6 @@ void main() {
         textStyleBuilder: (col, v, row) => v == 8 ? special : null,
         cellBuilder: (col, v, row) => v == 9 ? pw.SizedBox(width: 9) : null,
         headerDirection: pw.TextDirection.rtl,
-        tableDirection: pw.TextDirection.rtl,
       );
       final h0 = _cell(t, 0, 0) as MlText;
       expect(_text(h0), 'Ha');
@@ -133,7 +132,7 @@ void main() {
       final r1 = _cell(t, 1, 0) as MlText;
       expect(_text(r1), '<1>');
       expect(r1.textAlign, pw.TextAlign.right);
-      expect(r1.textDirection, pw.TextDirection.rtl);
+      expect(r1.textDirection, isNull);
       expect(_style(r1), even);
       expect(_style(_cell(t, 2, 1) as MlText), odd);
       expect(_cell(t, 2, 2), same(marker)); // widgets pass through
@@ -169,6 +168,65 @@ void main() {
         expect(seen, contains((0, 'x', 1)));
       },
     );
+
+    test('a right-to-left table is mirrored', () async {
+      final seen = <(int, Object?)>[];
+      final t = MlTableHelper.fromTextArray(
+        headers: ['الاسم', 'المدينة', 'المبلغ'],
+        data: [
+          ['أحمد', 'القاهرة', 120],
+          ['Omar', 'London'], // short row: padded
+        ],
+        tableDirection: pw.TextDirection.rtl,
+        columnWidths: {0: const pw.FixedColumnWidth(150)},
+        tableWidth: pw.TableWidth.min,
+        cellAlignments: {2: pw.Alignment.centerLeft},
+        cellDecoration: (i, v, row) {
+          seen.add((i, v));
+          return const pw.BoxDecoration();
+        },
+      );
+      // Reading order is right to left: the first column is visually last.
+      expect(_text(_cell(t, 0, 2) as MlText), 'الاسم');
+      expect(_text(_cell(t, 0, 0) as MlText), 'المبلغ');
+      final name = _cell(t, 1, 2) as MlText;
+      expect(_text(name), 'أحمد');
+      expect(name.textAlign, pw.TextAlign.right); // topLeft mirrored: start
+      expect(name.textDirection, pw.TextDirection.rtl);
+      final amount = _cell(t, 1, 0) as MlText;
+      expect(amount.textAlign, pw.TextAlign.right); // centerLeft mirrored
+      expect(_cell(t, 2, 0), isA<pw.SizedBox>());
+
+      final pdf = await _save((_) => [t]);
+      expect(_pages(pdf), 1);
+      final first = t.children[1].children[2];
+      final last = t.children[1].children[0];
+      expect(first.box!.left, greaterThan(last.box!.left));
+      expect(first.box!.width, closeTo(150, 0.01)); // columnWidths key 0
+      expect(seen, contains((0, 'أحمد'))); // reading-order index, raw data
+      expect(seen, contains((2, 120)));
+    });
+
+    test('ambient right-to-left direction mirrors too', () async {
+      final c = await _context(dir: pw.TextDirection.rtl);
+      final t = MlTableHelper.fromTextArray(
+        context: c,
+        data: [
+          ['a', 'b'],
+        ],
+        headerCount: 0,
+      );
+      expect(_text(_cell(t, 0, 1) as MlText), 'a');
+      final ltr = MlTableHelper.fromTextArray(
+        context: c,
+        data: [
+          ['a', 'b'],
+        ],
+        headerCount: 0,
+        tableDirection: pw.TextDirection.ltr,
+      );
+      expect(_text(_cell(ltr, 0, 0) as MlText), 'a');
+    });
 
     test('lays out across pages in a MultiPage', () async {
       final pdf = await _save(
@@ -248,31 +306,73 @@ void main() {
     test('MlBullet puts the bullet on the start side', () async {
       final ltr = await _context();
       final rtl = await _context(dir: pw.TextDirection.rtl);
-      pw.Row row(pw.Widget w) => (w as pw.Container).child! as pw.Row;
 
-      final l = row(MlBullet(text: 'one').build(ltr));
-      expect(l.children.first, isA<pw.Container>());
-      expect(l.children.last, isA<pw.Expanded>());
-      final lm = (l.children.first as pw.Container).margin!.resolve(
+      /// Lays out what [bullet] builds in [dir] and returns the x of the
+      /// bullet dot and of the text, and the text alignment.
+      Future<(double, double, pw.TextAlign?)> place(
+        MlBullet bullet,
+        pw.Context ctx,
+        pw.TextDirection dir,
+      ) async {
+        final built = bullet.build(ctx) as pw.Container;
+        final d = built.child! as pw.Directionality;
+        final row = d.child as pw.Row;
+        final dot = row.children[0] as pw.Container;
+        final body = row.children[1] as pw.Expanded;
+        final doc = pw.Document(theme: _theme);
+        doc.addPage(pw.Page(textDirection: dir, build: (_) => built));
+        await doc.save();
+        final t = body.child is MlText
+            ? (body.child as MlText).textAlign
+            : null;
+        return (dot.box!.left, body.box!.left, t);
+      }
+
+      final (lDot, lText, lAlign) = await place(
+        MlBullet(text: 'one'),
+        ltr,
         pw.TextDirection.ltr,
       );
-      expect(lm.left, greaterThan(lm.right));
+      expect(lDot, lessThan(lText));
+      expect(lAlign, pw.TextAlign.left);
 
-      final r = row(MlBullet(text: 'واحد').build(rtl));
-      expect(r.children.first, isA<pw.Expanded>());
-      final bullet = r.children.last as pw.Container;
-      final rm = bullet.margin!.resolve(pw.TextDirection.ltr);
-      expect(rm.right, greaterThan(rm.left));
-      final body = (r.children.first as pw.Expanded).child as MlText;
-      expect(body.textDirection, pw.TextDirection.rtl);
-
-      // An explicit direction wins over the ambient one.
-      final forced = row(
-        MlBullet(text: 'x', textDirection: pw.TextDirection.rtl).build(ltr),
+      final (rDot, rText, rAlign) = await place(
+        MlBullet(text: 'واحد'),
+        rtl,
+        pw.TextDirection.rtl,
       );
-      expect(forced.children.first, isA<pw.Expanded>());
-      final empty = row(MlBullet().build(ltr));
-      expect((empty.children.last as pw.Expanded).child, isA<pw.SizedBox>());
+      expect(rDot, greaterThan(rText));
+      expect(rAlign, pw.TextAlign.right); // left means start
+
+      // An explicit direction wins over the ambient one, both ways.
+      final (fDot, fText, _) = await place(
+        MlBullet(text: 'x', textDirection: pw.TextDirection.rtl),
+        ltr,
+        pw.TextDirection.ltr,
+      );
+      expect(fDot, greaterThan(fText));
+      final (gDot, gText, _) = await place(
+        MlBullet(text: 'x', textDirection: pw.TextDirection.ltr),
+        rtl,
+        pw.TextDirection.rtl,
+      );
+      expect(gDot, lessThan(gText));
+
+      // The bullet margin is mirrored too.
+      final rm =
+          ((((MlBullet(text: 'x').build(rtl) as pw.Container).child!
+                                  as pw.Directionality)
+                              .child
+                          as pw.Row)
+                      .children[0]
+                  as pw.Container)
+              .margin!
+              .resolve(pw.TextDirection.ltr);
+      expect(rm.right, greaterThan(rm.left));
+      expect(
+        await place(MlBullet(), ltr, pw.TextDirection.ltr),
+        isA<(double, double, pw.TextAlign?)>(),
+      );
     });
 
     test('MlWatermark', () async {

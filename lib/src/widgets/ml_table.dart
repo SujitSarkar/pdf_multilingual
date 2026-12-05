@@ -11,6 +11,13 @@ import 'ml_text.dart';
 /// mixed-direction text and scripts without spaces (Thai, Khmer, Myanmar,
 /// CJK) render correctly. Cells that are already widgets are used as is.
 ///
+/// A right-to-left table (`tableDirection: rtl`, or a right-to-left
+/// `pw.Directionality` when `tableDirection` is null) is mirrored: the first
+/// column is on the right, and left and right alignments swap, so "left"
+/// means the start side. Write the data, `columnWidths` and alignments in
+/// reading order as for a left-to-right table. (`pw.TableHelper` always lays
+/// columns out left to right.)
+///
 /// ```dart
 /// MlTableHelper.fromTextArray(
 ///   context: context,
@@ -74,19 +81,27 @@ abstract final class MlTableHelper {
       cellStyle ??= theme.tableCell;
     }
     oddCellStyle ??= cellStyle;
-    final cellAligns = cellAlignments ?? const <int, pw.Alignment>{};
-    final headerAligns = headerAlignments ?? cellAligns;
-    final direction = context == null
+    final ambient = context == null
         ? pw.TextDirection.ltr
         : pw.Directionality.of(context);
+    final rtl = (tableDirection ?? ambient) == pw.TextDirection.rtl;
+
+    // Alignments in reading order; mirrored for a right-to-left table.
+    pw.Alignment align(pw.AlignmentGeometry a) {
+      if (!rtl) return a.resolve(pw.TextDirection.ltr);
+      if (a is pw.Alignment) return pw.Alignment(-a.x, a.y);
+      return a.resolve(pw.TextDirection.rtl);
+    }
+
+    final cellAligns = cellAlignments ?? const <int, pw.AlignmentGeometry>{};
+    final headerAligns = headerAlignments ?? cellAligns;
 
     pw.Widget headerCell(int col, dynamic cell) {
       if (cell is pw.Widget) return cell;
-      final align = headerAligns[col] ?? headerAlignment;
       return MlText(
         headerFormat == null ? cell.toString() : headerFormat(col, cell),
         style: headerStyle,
-        textAlign: _textAlign(align.resolve(direction)),
+        textAlign: _textAlign(align(headerAligns[col] ?? headerAlignment)),
         textDirection: headerDirection,
       );
     }
@@ -117,14 +132,13 @@ abstract final class MlTableHelper {
           out.add(custom);
           continue;
         }
-        final align = cellAligns[col] ?? cellAlignment;
         out.add(
           MlText(
             cellFormat == null ? cell.toString() : cellFormat(col, cell),
             style:
                 textStyleBuilder?.call(col, cell, rowNum) ??
                 (isOdd ? oddCellStyle : cellStyle),
-            textAlign: _textAlign(align.resolve(direction)),
+            textAlign: _textAlign(align(cellAligns[col] ?? cellAlignment)),
             textDirection: tableDirection,
           ),
         );
@@ -132,34 +146,58 @@ abstract final class MlTableHelper {
       mlData.add(out);
     }
 
-    // The original data is passed to cellDecoration, not our widgets.
+    // Column count, and the visual column of reading-order column i.
+    var columns = mlHeaders?.length ?? 0;
+    for (final row in mlData) {
+      if (row.length > columns) columns = row.length;
+    }
+    int visual(int i) => rtl ? columns - 1 - i : i;
+    List<T> mirrorRow<T>(List<T> row, T pad) => [
+      for (var i = columns - 1; i >= 0; i--) i < row.length ? row[i] : pad,
+    ];
+    Map<int, V>? mirrorKeys<V>(Map<int, V>? m) => m == null || !rtl
+        ? m
+        : {for (final e in m.entries) visual(e.key): e.value};
+    Map<int, pw.AlignmentGeometry>? alignments(
+      Map<int, pw.AlignmentGeometry>? m,
+    ) => m == null
+        ? null
+        : {for (final e in m.entries) visual(e.key): align(e.value)};
+
+    // The original data is passed to cellDecoration, not our widgets, with
+    // reading-order column indices.
     pw.OnCellDecoration? decoration;
     if (cellDecoration != null) {
       decoration = (index, cellData, rowNum) {
+        final col = visual(index);
         final r = rowNum - firstDataRowNum;
-        final original = r >= 0 && r < data.length && index < data[r].length
-            ? data[r][index]
+        final original = r >= 0 && r < data.length && col < data[r].length
+            ? data[r][col]
             : cellData;
-        return cellDecoration(index, original, rowNum);
+        return cellDecoration(col, original, rowNum);
       };
     }
 
     return pw.TableHelper.fromTextArray(
       context: context,
-      data: mlData,
+      data: rtl
+          ? [for (final row in mlData) mirrorRow<dynamic>(row, pw.SizedBox())]
+          : mlData,
       cellPadding: cellPadding,
       cellHeight: cellHeight,
-      cellAlignment: cellAlignment,
-      cellAlignments: cellAlignments,
+      cellAlignment: align(cellAlignment),
+      cellAlignments: alignments(cellAlignments),
       cellDecoration: decoration,
       headerCount: headerCount,
-      headers: mlHeaders,
+      headers: rtl && mlHeaders != null
+          ? mirrorRow<pw.Widget>(mlHeaders, pw.SizedBox())
+          : mlHeaders,
       headerPadding: headerPadding,
       headerHeight: headerHeight,
-      headerAlignment: headerAlignment,
-      headerAlignments: headerAlignments,
+      headerAlignment: align(headerAlignment),
+      headerAlignments: alignments(headerAlignments),
       border: border,
-      columnWidths: columnWidths,
+      columnWidths: mirrorKeys(columnWidths),
       defaultColumnWidth: defaultColumnWidth,
       tableWidth: tableWidth,
       headerDecoration: headerDecoration,

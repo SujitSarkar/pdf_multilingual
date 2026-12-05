@@ -40,9 +40,13 @@ class MlChartLegend extends pw.StatelessWidget {
       style: textStyle,
       textDirection: textDirection,
     );
-    return pw.Row(
-      mainAxisSize: pw.MainAxisSize.min,
-      children: rtl ? [label, swatch] : [swatch, label],
+    // The Row lays its children out from the start side.
+    return pw.Directionality(
+      textDirection: rtl ? pw.TextDirection.rtl : pw.TextDirection.ltr,
+      child: pw.Row(
+        mainAxisSize: pw.MainAxisSize.min,
+        children: [swatch, label],
+      ),
     );
   }
 
