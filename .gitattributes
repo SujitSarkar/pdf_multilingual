@@ -1,0 +1,9 @@
+# Golden files, corpora and Unicode data are compared byte for byte: keep LF
+# line endings on every platform (Windows checkouts would otherwise get CRLF).
+* text=auto eol=lf
+*.ttf binary
+*.otf binary
+*.ttc binary
+*.pdf binary
+*.png binary
+*.webp binary

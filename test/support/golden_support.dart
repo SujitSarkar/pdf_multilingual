@@ -265,7 +265,8 @@ class CorpusFile {
         Directory(dir)
             .listSync()
             .whereType<File>()
-            .map((f) => f.path)
+            // '/' on every platform, as golden files record corpus paths.
+            .map((f) => f.path.replaceAll(r'\', '/'))
             .where((p) => p.endsWith('.txt') || p.endsWith('.json'))
             .toList()
           ..sort();
@@ -294,7 +295,8 @@ class CorpusFile {
   List<String> get goldenNames => [for (final f in fonts) goldenNameFor(f)];
 
   static CorpusFile _loadTxt(String name, String path) {
-    final lines = File(path).readAsStringSync().split('\n');
+    // CRLF too, in case a checkout converted line endings.
+    final lines = File(path).readAsStringSync().split(RegExp(r'\r?\n'));
     final fonts = <String>[];
     final header = <String, String>{};
     var inHeader = true;
@@ -506,7 +508,8 @@ class GoldenFile {
         Directory(dir)
             .listSync()
             .whereType<File>()
-            .map((f) => f.path)
+            // '/' on every platform, as golden files record corpus paths.
+            .map((f) => f.path.replaceAll(r'\', '/'))
             .where((p) => p.endsWith('.json'))
             .toList()
           ..sort();

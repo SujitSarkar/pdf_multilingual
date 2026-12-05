@@ -142,7 +142,8 @@ print(f['maxp'].numGlyphs)
         expect(Sfnt.parse(files[i]).has('GSUB'), isFalse);
       }
     }, skip: skip);
-  });
+    // On the group too: setUpAll runs even when every test is skipped.
+  }, skip: skip);
 
   group('runs drawn by a layout engine (drawShapedRun)', () {
     test('Arabic and Hebrew RTL lines extract in logical order', () async {

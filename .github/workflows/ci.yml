@@ -66,10 +66,10 @@ jobs:
           fi
       - name: Install PDF verification tools (Linux)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y poppler-utils qpdf mupdf-tools fonttools
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils qpdf mupdf-tools fonttools libharfbuzz-bin
       - name: Install PDF verification tools (macOS)
         if: runner.os == 'macOS'
-        run: brew install poppler qpdf mupdf-tools fonttools
+        run: brew install poppler qpdf mupdf-tools fonttools harfbuzz
       - run: dart test --reporter=expanded
       - name: Web compile and tests
         if: runner.os == 'Linux'
@@ -113,9 +113,12 @@ jobs:
       - name: Publish dry run
         run: dart pub publish --dry-run
       - name: pana score
+        # pana checks that the repository's default branch has this package's
+        # pubspec.yaml (10 points), which a pull request can't pass before it
+        # is merged. On main every point is required.
         run: |
           dart pub global activate pana
-          dart pub global run pana --exit-code-threshold 0 .
+          dart pub global run pana --exit-code-threshold ${{ github.event_name == 'push' && '0' || '10' }} .
 
   example:
     runs-on: ubuntu-latest
