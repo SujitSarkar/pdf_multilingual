@@ -1,0 +1,50 @@
+# Corpus: Vietnamese (vi), Latin with stacked diacritics; NFC and NFD.
+# font: NotoSans-Regular.ttf
+# script: latn
+# language: vi
+# direction: ltr
+
+# @begin generated vietnamese.nfd
+ấ
+ầ
+ẩ
+ẫ
+ậ
+ắ
+ặ
+ế
+ệ
+ỗ
+ớ
+ợ
+ừ
+ữ
+Ấ
+Ễ
+Ở
+Ứ
+ỉ
+ỹ
+Việt Nam
+Tiếng Việt
+Người
+Nguyễn
+# @end generated vietnamese.nfd
+
+Tiếng Việt
+Việt Nam
+Hà Nội
+Thành phố Hồ Chí Minh
+Cảm ơn
+Xin chào
+Người
+những
+được
+Đất nước
+chữ Quốc ngữ
+ẫ ẩ ấ ầ ậ ễ ể ế ề ệ ỗ ổ ố ồ ộ ữ ử ứ ừ ự
+Ẫ Ẩ Ấ Ầ Ậ Ễ Ể Ế Ề Ệ Ỗ Ổ Ố Ồ Ộ Ữ Ử Ứ Ừ Ự
+ỨNG DỤNG
+ẮẰẲẴẶ
+Tất cả mọi người sinh ra đều được tự do và bình đẳng về nhân phẩm và quyền lợi.
+Hóa đơn số 1234, tổng cộng 2.500.000 đồng.

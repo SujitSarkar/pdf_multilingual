@@ -23,7 +23,7 @@ Date: 2026-12-05
 **Toolchain (verified on this machine):**
 - Flutter **3.50.1** (`~/fvm/versions/3.50.1`), which ships Dart **3.14.0**
 - `pdf` **3.13.1** (latest; requires Dart ≥ 3.12.0), so it's compatible
-- HarfBuzz `hb-shape` / `hb-view` **10.2.0** installed (dev-only, used to generate reference test data)
+- HarfBuzz `hb-shape` / `hb-view` **15.2.0** installed (dev-only, used to generate reference test data)
 
 **pubspec targets:**
 ```yaml
@@ -361,7 +361,7 @@ Test fonts (Noto family and HarfBuzz test fonts, OFL/MIT) live in `test/fonts/` 
 - Run HarfBuzz's own in-house shaping test suite (MIT licensed, with attribution).
 
 ### 7.3 Shaping goldens against HarfBuzz
-- `tool/gen_hb_goldens.dart` runs `hb-shape --output-format=json` (HarfBuzz pinned to 10.2.0, the same version in CI) over a per-script corpus and checks the expected glyph IDs, clusters, advances and offsets into `test/goldens/`.
+- `tool/gen_hb_goldens.dart` runs `hb-shape --output-format=json` (HarfBuzz pinned to 15.2.0, the same version in CI) over a per-script corpus and checks the expected glyph IDs, clusters, advances and offsets into `test/goldens/`.
 - Corpus per script: common words, every consonant × vowel-sign combination, conjunct tables, real sentences (Wikipedia/UDHR-style text under open licenses), and edge cases (§7.4).
 - Pass criteria: **100% exact match** on curated cases; **≥ 99.5%** on bulk corpora, with every known difference listed and justified in `test/goldens/KNOWN_DIFFS.md`.
 

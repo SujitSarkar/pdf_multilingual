@@ -4,7 +4,7 @@ pdf_multilingual is licensed under the Apache License 2.0 (see LICENSE). It incl
 
 ## HarfBuzz
 
-The OpenType shaping engine in `lib/src/shaping` and `lib/src/opentype` is a Dart port of parts of HarfBuzz 10.2.0 (https://github.com/harfbuzz/harfbuzz), including generated Indic, USE, Arabic and language-tag tables.
+The OpenType shaping engine in `lib/src/shaping` and `lib/src/opentype` is a Dart port of parts of HarfBuzz 15.2.0 (https://github.com/harfbuzz/harfbuzz), including generated Indic, USE, Arabic and language-tag tables.
 
 ```
 HarfBuzz is licensed under the so-called "Old MIT" license.  Details follow.
