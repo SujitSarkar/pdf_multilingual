@@ -158,17 +158,19 @@ void main() {
       );
     });
 
-    test('placeholders are flagged', () {
+    test('no shaper is a placeholder', () {
       for (final s in [
+        defaultShaper,
+        hebrewShaper,
+        hangulShaper,
+        thaiShaper,
         arabicShaper,
+        indicShaper,
+        khmerShaper,
+        myanmarShaper,
+        myanmarZawgyiShaper,
+        useShaper,
       ]) {
-        expect(s.isPlaceholder, isTrue, reason: s.name);
-      }
-      for (final s in [defaultShaper, hebrewShaper, hangulShaper, thaiShaper]) {
-        expect(s.isPlaceholder, isFalse, reason: s.name);
-      }
-      expect(useShaper.isPlaceholder, isFalse, reason: useShaper.name);
-      for (final s in [indicShaper, khmerShaper, myanmarShaper, myanmarZawgyiShaper]) {
         expect(s.isPlaceholder, isFalse, reason: s.name);
       }
     });

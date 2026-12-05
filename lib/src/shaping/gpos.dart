@@ -656,9 +656,15 @@ bool _accept(Buffer b, int idx) =>
     b.ligId(idx) != b.ligId(idx - 1) ||
     b.ligComp(idx) != b.ligComp(idx - 1) + 1;
 
+/// `MarkLigPosFormat1::accept`: only the first of a MultipleSubst sequence,
+/// which might have been ligated into a preceding ligature (in which case
+/// the mark attaches to that ligature).
+bool _acceptLig(Buffer b, int idx) => !b.multiplied(idx) || b.ligComp(idx) == 0;
+
 /// Shared base-search loop of MarkBase/MarkLig. Returns false when
 /// shaping must stop.
-bool _findBase(ApplyContext c, Coverage baseCoverage) {
+bool _findBase(ApplyContext c, Coverage baseCoverage,
+    [bool Function(Buffer b, int idx) accept = _accept]) {
   final buffer = c.buffer;
   final it = c.iterInput;
   it.lookupProps = LookupFlag.ignoreMarks;
@@ -670,7 +676,7 @@ bool _findBase(ApplyContext c, Coverage baseCoverage) {
   for (; j > c.lastBaseUntil; j--) {
     var match = it.matchAt(j - 1);
     if (match == iterMatch) {
-      if (!_accept(buffer, j - 1) && baseCoverage.get(buffer.cp[j - 1]) == notCovered) {
+      if (!accept(buffer, j - 1) && baseCoverage.get(buffer.cp[j - 1]) == notCovered) {
         match = iterSkip;
       }
     }
@@ -765,7 +771,7 @@ final class MarkLigPos extends Subtable {
     final buffer = c.buffer;
     final markIndex = markCoverage.get(buffer.cp[buffer.idx]);
     if (markIndex == notCovered) return false;
-    if (!_findBase(c, ligatureCoverage)) return false;
+    if (!_findBase(c, ligatureCoverage, _acceptLig)) return false;
     if (c.lastBase == -1) {
       buffer.unsafeToConcatFromOutbuffer(0, buffer.idx + 1);
       return false;

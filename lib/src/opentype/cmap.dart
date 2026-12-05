@@ -1,6 +1,7 @@
 // Copyright 2026 Sujit Sarkar. Licensed under the Apache License, Version 2.0.
 // Ported from HarfBuzz 15.2.0 (hb-ot-cmap-table.hh), Old MIT License; see THIRD_PARTY_NOTICES.md.
 
+import 'arabic_pua.dart';
 import 'reader.dart';
 
 /// Result of a format 14 variation lookup.
@@ -47,10 +48,17 @@ final class Cmap {
         return -1;
       }
 
-      var mode = 0; // 0 normal, 1 symbol, 2 macroman, 3 mac-ascii
+      // 0 normal, 1 symbol, 2 macroman, 3 mac-ascii, 4 symbol Simplified
+      // Arabic, 5 symbol Traditional Arabic.
+      var mode = 0;
       var sub = find(3, 0);
       if (sub >= 0) {
-        mode = fontPage == 0 ? 1 : 0;
+        mode = switch (fontPage) {
+          0 => 1,
+          0xB200 => 4, // FONT_PAGE_SIMP_ARABIC
+          0xB300 => 5, // FONT_PAGE_TRAD_ARABIC
+          _ => 0,
+        };
       } else {
         for (final pe in const [
           [3, 10], [0, 6], [0, 4], [3, 1], [0, 3], [0, 2], [0, 1], [0, 0]
@@ -121,6 +129,12 @@ final class Cmap {
           return c != 0 ? _get(c) : null;
         case 3:
           return cp < 0x80 ? _get(cp) : null;
+        case 4:
+        case 5:
+          final g = _get(cp);
+          if (g != null) return g;
+          final c = _mode == 4 ? arabicPuaSimpMap(cp) : arabicPuaTradMap(cp);
+          return c != 0 ? _get(c) : null;
         default:
           return _get(cp);
       }
