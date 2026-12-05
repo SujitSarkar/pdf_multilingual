@@ -52,8 +52,14 @@ final class LayoutTable {
 
   /// Parses a GSUB (`isGpos == false`) or GPOS table. Malformed tables yield
   /// an empty table, like HarfBuzz's sanitizer.
-  factory LayoutTable.parse(FontReader? r, bool isGpos) {
-    if (r == null) return LayoutTable.empty(isGpos);
+  factory LayoutTable.parse(FontReader? reader, bool isGpos) {
+    if (reader == null) return LayoutTable.empty(isGpos);
+    final budget = ReadBudget.forTable(reader.length);
+    final r = reader.withBudget(budget);
+    return budget.parsing(() => _parse(r, isGpos));
+  }
+
+  static LayoutTable _parse(FontReader r, bool isGpos) {
     try {
       final major = r.u16(0);
       final minor = r.u16(2);

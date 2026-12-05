@@ -12,15 +12,47 @@ class FontFormatException implements Exception {
   String toString() => 'FontFormatException: $message';
 }
 
+/// A limit on the number of reads while parsing a table, like HarfBuzz's
+/// sanitizer `max_ops`: a malformed table whose counts and offsets would
+/// make parsing take quadratic time is rejected instead.
+///
+/// Reads are only counted while [active] is set (during parsing), so
+/// shaping long documents never runs it down.
+final class ReadBudget {
+  /// A budget proportional to a table of [tableLength] bytes (HarfBuzz:
+  /// 64 operations per byte, at least 16384).
+  ReadBudget.forTable(int tableLength)
+    : ops = tableLength * 64 < 16384 ? 16384 : tableLength * 64;
+
+  /// Remaining reads.
+  int ops;
+
+  /// Whether reads are being counted.
+  bool active = false;
+
+  /// Runs [parse] with counting enabled.
+  T parsing<T>(T Function() parse) {
+    if (active) return parse();
+    active = true;
+    try {
+      return parse();
+    } finally {
+      active = false;
+    }
+  }
+}
+
 /// Bounds-checked big-endian reader over a font table.
 ///
 /// All reads are relative to [base] within [data]. Out-of-range reads throw
 /// [FontFormatException] instead of RangeError, so a malformed font can be
 /// reported cleanly and never crashes the host app.
 final class FontReader {
-  FontReader(this.data, [this.base = 0, int? length])
-      : length = length ?? (data.lengthInBytes - base) {
-    if (base < 0 || this.length < 0 || base + this.length > data.lengthInBytes) {
+  FontReader(this.data, [this.base = 0, int? length, this.budget])
+    : length = length ?? (data.lengthInBytes - base) {
+    if (base < 0 ||
+        this.length < 0 ||
+        base + this.length > data.lengthInBytes) {
       throw FontFormatException('table out of range ($base+${this.length})');
     }
   }
@@ -29,6 +61,13 @@ final class FontReader {
   final int base;
   final int length;
 
+  /// Shared read budget (see [ReadBudget]); sub-readers inherit it.
+  final ReadBudget? budget;
+
+  /// This reader with [budget] attached.
+  FontReader withBudget(ReadBudget budget) =>
+      FontReader(data, base, length, budget);
+
   /// A reader for the sub-range starting at [offset] (relative to this one).
   FontReader sub(int offset, [int? len]) {
     if (offset < 0 || offset > length) {
@@ -36,9 +75,11 @@ final class FontReader {
     }
     final l = len ?? (length - offset);
     if (l < 0 || offset + l > length) {
-      throw FontFormatException('sub-range $offset+$l outside table of $length');
+      throw FontFormatException(
+        'sub-range $offset+$l outside table of $length',
+      );
     }
-    return FontReader(data, base + offset, l);
+    return FontReader(data, base + offset, l, budget);
   }
 
   /// Whether [offset]..[offset]+[size] is inside this table.
@@ -46,9 +87,14 @@ final class FontReader {
       offset >= 0 && size >= 0 && offset + size <= length;
 
   void _check(int offset, int size) {
+    final b = budget;
+    if (b != null && b.active && --b.ops < 0) {
+      throw FontFormatException('table too complex to parse (corrupt counts?)');
+    }
     if (offset < 0 || offset + size > length) {
       throw FontFormatException(
-          'read of $size bytes at $offset outside table of $length');
+        'read of $size bytes at $offset outside table of $length',
+      );
     }
   }
 
@@ -93,7 +139,8 @@ final class FontReader {
   /// 2.14 fixed.
   double f2dot14(int o) => i16(o) / 16384.0;
 
-  String tag(int o) => String.fromCharCodes([u8(o), u8(o + 1), u8(o + 2), u8(o + 3)]);
+  String tag(int o) =>
+      String.fromCharCodes([u8(o), u8(o + 1), u8(o + 2), u8(o + 3)]);
 
   Uint8List bytes(int o, int len) {
     _check(o, len);
@@ -111,5 +158,9 @@ int tagFromString(String s) {
 }
 
 /// Unpacks a big-endian int tag into a 4-character string.
-String tagToString(int t) => String.fromCharCodes(
-    [(t >> 24) & 0xFF, (t >> 16) & 0xFF, (t >> 8) & 0xFF, t & 0xFF]);
+String tagToString(int t) => String.fromCharCodes([
+  (t >> 24) & 0xFF,
+  (t >> 16) & 0xFF,
+  (t >> 8) & 0xFF,
+  t & 0xFF,
+]);

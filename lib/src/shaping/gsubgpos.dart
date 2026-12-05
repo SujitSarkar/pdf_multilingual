@@ -58,6 +58,7 @@ final class LookupAccel {
     final subs = <Subtable>[];
     final r = table.reader;
     if (r != null) {
+      void parseAll() {
       for (final o in lookup.subtableOffsets) {
         if (o < 0) continue;
         Subtable? s;
@@ -71,6 +72,15 @@ final class LookupAccel {
           s = null;
         }
         if (s != null) subs.add(s);
+      }
+      }
+
+      // Lookups are parsed on first use, against the table's read budget.
+      final budget = r.budget;
+      if (budget == null) {
+        parseAll();
+      } else {
+        budget.parsing(parseAll);
       }
     }
     final acc = LookupAccel(subs);
