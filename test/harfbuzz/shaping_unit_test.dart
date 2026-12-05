@@ -159,8 +159,8 @@ void main() {
     });
 
     test('placeholders are flagged', () {
+      expect(arabicShaper.isPlaceholder, isFalse, reason: arabicShaper.name);
       for (final s in [
-        arabicShaper,
         indicShaper,
         khmerShaper,
         myanmarShaper,

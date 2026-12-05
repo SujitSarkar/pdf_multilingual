@@ -32,12 +32,14 @@ library;
 
 import '../ot_tag.dart';
 import '../types.dart';
+import 'arabic.dart';
 import 'default.dart';
 import 'hangul.dart';
 import 'hebrew.dart';
 import 'shaper.dart';
 import 'thai.dart';
 
+export 'arabic.dart';
 export 'default.dart';
 export 'hangul.dart' show hangulShaper;
 export 'hebrew.dart' show hebrewShaper;
@@ -45,8 +47,8 @@ export 'syllabic.dart';
 export 'thai.dart' show thaiShaper;
 export 'vowel_constraints.dart';
 
-/// Arabic and Syriac (not ported yet).
-const Shaper arabicShaper = arabicPlaceholder;
+/// Arabic and Syriac.
+const Shaper arabicShaper = hbOtShaperArabic;
 
 /// Indic scripts (not ported yet).
 const Shaper indicShaper = indicPlaceholder;

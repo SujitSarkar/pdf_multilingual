@@ -375,7 +375,10 @@ final class ApplyContext {
   }
 
   /// Shared match-position storage (`hb_ot_apply_context_t::match_positions`).
-  final List<int> matchPositions = List<int>.filled(Buffer.maxContextLength + 8, 0);
+  /// Swapped out while recursing, like `dispatch_recurse_func`.
+  List<int> matchPositions = List<int>.filled(Buffer.maxContextLength + 8, 0);
+  final List<List<int>> _recurseMatchPositions = [];
+  int _recurseDepth = 0;
   final MatchResult matchResult = MatchResult();
 
   int randomNumber() {
@@ -475,8 +478,21 @@ final class ApplyContext {
     final savedIndex = this.lookupIndex;
     this.lookupIndex = lookupIndex;
     setLookupProps(l.props);
+    // The recursed-to lookup gets its own match positions (HarfBuzz swaps
+    // in a fresh vector), so the caller's survive for `apply_lookup`.
+    final savedMatchPositions = matchPositions;
+    if (_recurseMatchPositions.length <= _recurseDepth) {
+      _recurseMatchPositions.add(List<int>.filled(Buffer.maxContextLength + 8, 0));
+    }
+    matchPositions = _recurseMatchPositions[_recurseDepth++];
     final accel = LookupAccel.of(table, l);
-    final ret = accel.apply(this);
+    final bool ret;
+    try {
+      ret = accel.apply(this);
+    } finally {
+      _recurseDepth--;
+      matchPositions = savedMatchPositions;
+    }
     this.lookupIndex = savedIndex;
     setLookupProps(savedProps);
     return ret;
