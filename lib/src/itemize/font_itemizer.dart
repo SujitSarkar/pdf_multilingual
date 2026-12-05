@@ -81,7 +81,9 @@ List<FontRun> itemizeFonts(
   final e = end ?? text.length;
   RangeError.checkValidRange(start, e, text.length);
   if (start == e || fonts.isEmpty) return const [];
-  final sub = (start == 0 && e == text.length) ? text : text.substring(start, e);
+  final sub = (start == 0 && e == text.length)
+      ? text
+      : text.substring(start, e);
   final bounds = graphemeBoundaries(sub);
   final nClusters = bounds.length - 1;
   final fontOf = List<int>.filled(nClusters, -1);
@@ -178,8 +180,14 @@ List<FontRun> itemizeFonts(
     if (c == nClusters ||
         fontOf[c] != fontOf[rs] ||
         coveredOf[c] != coveredOf[rs]) {
-      runs.add(FontRun(start + bounds[rs], start + bounds[c], fontOf[rs],
-          covered: coveredOf[rs]));
+      runs.add(
+        FontRun(
+          start + bounds[rs],
+          start + bounds[c],
+          fontOf[rs],
+          covered: coveredOf[rs],
+        ),
+      );
       rs = c;
     }
   }

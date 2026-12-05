@@ -156,7 +156,10 @@ void main() {
           'text',
           (_) => [
             if (tier1) pw.Text(s[1]) else MlText(s[1]),
-            pw.RichText(text: pw.TextSpan(text: s[0])),
+            if (tier1)
+              pw.RichText(text: pw.TextSpan(text: s[0]))
+            else
+              MlRichText(text: MlTextSpan(text: s[0])),
             MlRichText(
               text: MlTextSpan(
                 children: [
@@ -234,14 +237,19 @@ void main() {
         // As with pw.TableOfContent, the outline only exists once the pages
         // with headers are built, so the contents page comes after them.
         final doc = pw.Document(theme: theme);
-        doc.addPage(pw.Page(
+        doc.addPage(
+          pw.Page(
             textDirection: dir,
-            build: (_) => MlHeader(level: 0, text: s[0], textDirection: dir)));
-        doc.addPage(pw.Page(
+            build: (_) => MlHeader(level: 0, text: s[0], textDirection: dir),
+          ),
+        );
+        doc.addPage(
+          pw.Page(
             textDirection: dir,
-            build: (_) => pw.Column(children: [
-                  MlTableOfContent(textDirection: dir),
-                ])));
+            build: (_) =>
+                pw.Column(children: [MlTableOfContent(textDirection: dir)]),
+          ),
+        );
         final path = await saveDoc(doc, '${f.name}_toc.pdf');
         expectValid(path, [s[0]]);
         // The title appears twice: in the header and in the contents.

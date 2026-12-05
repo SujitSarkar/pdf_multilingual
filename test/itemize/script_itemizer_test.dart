@@ -8,16 +8,20 @@ typedef S = ScriptValue;
 
 /// Runs as (substring, script code) pairs, for readable expectations.
 List<(String, String)> runs(String text) => [
-      for (final r in itemizeScripts(text))
-        (text.substring(r.start, r.end), scriptCode(r.script)),
-    ];
+  for (final r in itemizeScripts(text))
+    (text.substring(r.start, r.end), scriptCode(r.script)),
+];
 
 void main() {
   test('contradicting Script_Extensions before the first real script', () {
     // U+060C (Common, scx Arab…) then U+0952 (Inherited, scx Beng/Deva…)
     // leave no common candidate; this used to throw "No element".
-    for (final t in ['\u060C\u0952\u0915', '\u060C\u0952', '\u0952\u060C\u0915',
-        '\u0335\n\u064B*\u036A\u200E\u0934']) {
+    for (final t in [
+      '\u060C\u0952\u0915',
+      '\u060C\u0952',
+      '\u0952\u060C\u0915',
+      '\u0335\n\u064B*\u036A\u200E\u0934',
+    ]) {
       final runs = itemizeScripts(t, 0, t.length).toList();
       expect(runs.first.start, 0);
       expect(runs.last.end, t.length);
@@ -71,10 +75,7 @@ void main() {
         ('] বাংলা', 'Beng'),
       ]);
       // Brackets opened in the leading Common run are fixed up.
-      expect(runs('(abc) বাংলা'), [
-        ('(abc) ', 'Latn'),
-        ('বাংলা', 'Beng'),
-      ]);
+      expect(runs('(abc) বাংলা'), [('(abc) ', 'Latn'), ('বাংলা', 'Beng')]);
       // Canonical equivalents U+2329/U+3009 pair up.
       expect(runs('abc 〈বাংলা〉'), [
         ('abc 〈', 'Latn'),
@@ -101,15 +102,14 @@ void main() {
     });
 
     test('emoji sequences are Common', () {
-      expect(runs('hi 👍🏽 👨\u200D👩\u200D👧 there'), [('hi 👍🏽 👨\u200D👩\u200D👧 there', 'Latn')]);
+      expect(runs('hi 👍🏽 👨\u200D👩\u200D👧 there'), [
+        ('hi 👍🏽 👨\u200D👩\u200D👧 there', 'Latn'),
+      ]);
       expect(runs('👍 বাংলা'), [('👍 বাংলা', 'Beng')]);
     });
 
     test('CJK punctuation', () {
-      expect(runs('日本語、テスト。'), [
-        ('日本語、', 'Hani'),
-        ('テスト。', 'Kana'),
-      ]);
+      expect(runs('日本語、テスト。'), [('日本語、', 'Hani'), ('テスト。', 'Kana')]);
       expect(runs('「中文」'), [('「中文」', 'Hani')]);
     });
 
@@ -152,18 +152,37 @@ void main() {
 
   group('horizontalDirectionForScript', () {
     test('RTL, LTR and invalid', () {
-      for (final s in [S.Arab, S.Hebr, S.Syrc, S.Thaa, S.Nkoo, S.Adlm,
-          S.Rohg, S.Yezi, S.Gara, S.Sidt]) {
-        expect(horizontalDirectionForScript(s), ScriptDirection.rtl,
-            reason: scriptCode(s));
+      for (final s in [
+        S.Arab,
+        S.Hebr,
+        S.Syrc,
+        S.Thaa,
+        S.Nkoo,
+        S.Adlm,
+        S.Rohg,
+        S.Yezi,
+        S.Gara,
+        S.Sidt,
+      ]) {
+        expect(
+          horizontalDirectionForScript(s),
+          ScriptDirection.rtl,
+          reason: scriptCode(s),
+        );
       }
       for (final s in [S.Latn, S.Beng, S.Deva, S.Hani, S.Thai, S.Zyyy]) {
-        expect(horizontalDirectionForScript(s), ScriptDirection.ltr,
-            reason: scriptCode(s));
+        expect(
+          horizontalDirectionForScript(s),
+          ScriptDirection.ltr,
+          reason: scriptCode(s),
+        );
       }
       for (final s in [S.Hung, S.Ital, S.Runr, S.Tfng]) {
-        expect(horizontalDirectionForScript(s), ScriptDirection.invalid,
-            reason: scriptCode(s));
+        expect(
+          horizontalDirectionForScript(s),
+          ScriptDirection.invalid,
+          reason: scriptCode(s),
+        );
       }
     });
   });

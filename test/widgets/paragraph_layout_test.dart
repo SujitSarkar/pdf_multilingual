@@ -171,6 +171,32 @@ void main() {
     }
   });
 
+  test('runs are shaped with the script\'s shaper (same as shaping alone)', () {
+    // Regression: the engine passed the Unicode Script property index as
+    // the script, so every run fell back to the default shaper (Arabic
+    // without joining, Indic without reordering).
+    final tamil = MultilingualFont(fontBytes('NotoSansTamil-Regular.ttf'));
+    final cases = {
+      'يولد جميع الناس أحرارًا': arabic,
+      'আমি বাংলায় গান গাই ক্ষুদিরাম': bengali,
+      'யாதும் ஊரே யாவரும் கேளிர்': tamil,
+    };
+    cases.forEach((text, font) {
+      final rtl = font == arabic;
+      final line = engine(text, [
+        font,
+      ], rtl: rtl).layout(maxWidth: 1e9).lines.single;
+      expect(line.fragments, hasLength(1), reason: text);
+      final run = line.fragments.single.run;
+      final alone = font.shape(
+        text,
+        direction: rtl ? Direction.rtl : Direction.ltr,
+      );
+      expect(run.glyphs, alone.glyphs, reason: text);
+      expect(run.clusters, alone.clusters, reason: text);
+    });
+  });
+
   test('empty text yields one empty line', () {
     final r = engine('', [latin]).layout(maxWidth: 100);
     expect(r.lines.length, lessThanOrEqualTo(1));

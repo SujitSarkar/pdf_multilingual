@@ -11,13 +11,18 @@ bool arabic(int cp) =>
     (cp >= 0x600 && cp <= 0x6FF) || cp == 0x20 || (cp >= 0x30 && cp <= 0x39);
 bool emoji(int cp) => cp >= 0x1F000 || (cp >= 0x2600 && cp <= 0x27BF);
 
-List<(String, int)> runs(String text, List<CoveragePredicate> fonts,
-        {bool preferPreviousForCommon = false}) =>
-    [
-      for (final r in itemizeFonts(text, fonts,
-          preferPreviousForCommon: preferPreviousForCommon))
-        (text.substring(r.start, r.end), r.fontIndex),
-    ];
+List<(String, int)> runs(
+  String text,
+  List<CoveragePredicate> fonts, {
+  bool preferPreviousForCommon = false,
+}) => [
+  for (final r in itemizeFonts(
+    text,
+    fonts,
+    preferPreviousForCommon: preferPreviousForCommon,
+  ))
+    (text.substring(r.start, r.end), r.fontIndex),
+];
 
 void main() {
   test('empty input', () {
@@ -34,13 +39,12 @@ void main() {
       (' বলি।', 0),
     ]);
     expect(
-        runs('আমি Bangla 123, বলি।', [ascii, bengali],
-            preferPreviousForCommon: true),
-        [
-          ('আমি ', 1),
-          ('Bangla 123, ', 0),
-          ('বলি।', 1),
-        ]);
+      runs('আমি Bangla 123, বলি।', [
+        ascii,
+        bengali,
+      ], preferPreviousForCommon: true),
+      [('আমি ', 1), ('Bangla 123, ', 0), ('বলি।', 1)],
+    );
   });
 
   test('a cluster uses one font: the first covering all of it', () {
@@ -77,7 +81,9 @@ void main() {
 
   test('ZWJ / ZWNJ / variation selectors never force a switch', () {
     // Bengali font does not claim ZWJ/ZWNJ; they are ignorable.
-    expect(runs('ক্\u200Dষ ক্\u200Cষ', [bengali]), [('ক্\u200Dষ ক্\u200Cষ', 0)]);
+    expect(runs('ক্\u200Dষ ক্\u200Cষ', [bengali]), [
+      ('ক্\u200Dষ ক্\u200Cষ', 0),
+    ]);
     expect(runs('a❤\uFE0F', [ascii, emoji]), [('a', 0), ('❤\uFE0F', 1)]);
     // A stray ZWJ at the start takes the next cluster's font.
     expect(runs('\u200Dক', [ascii, bengali]), [('\u200Dক', 1)]);
@@ -107,18 +113,31 @@ void main() {
       ('\uD800', 1),
       ('b', 0),
     ]);
-    expect(itemizeFonts('\uDC00\uDC00', [ascii]),
-        [const FontRun(0, 2, 0, covered: false)]);
+    expect(itemizeFonts('\uDC00\uDC00', [ascii]), [
+      const FontRun(0, 2, 0, covered: false),
+    ]);
   });
 
   test('sub-range', () {
-    expect(itemizeFonts('xxকখyy', [ascii, bengali], start: 2, end: 4),
-        [const FontRun(2, 4, 1)]);
+    expect(itemizeFonts('xxকখyy', [ascii, bengali], start: 2, end: 4), [
+      const FontRun(2, 4, 1),
+    ]);
   });
 
   test('isDefaultIgnorable', () {
-    for (final cp in [0xAD, 0x34F, 0x61C, 0x200B, 0x200C, 0x200D, 0x2060,
-        0xFE0F, 0xFEFF, 0xE0001, 0xE0100]) {
+    for (final cp in [
+      0xAD,
+      0x34F,
+      0x61C,
+      0x200B,
+      0x200C,
+      0x200D,
+      0x2060,
+      0xFE0F,
+      0xFEFF,
+      0xE0001,
+      0xE0100,
+    ]) {
       expect(isDefaultIgnorable(cp), isTrue, reason: cp.toRadixString(16));
     }
     for (final cp in [0x20, 0x41, 0x985, 0x2010, 0x2070, 0xFFFD, 0x1F600]) {
@@ -127,7 +146,8 @@ void main() {
   });
 
   test('1M chars (performance)', () {
-    const unit = 'আমি Bangla 123, বলি। العدد (مثال) 👨\u200D👩\u200D👧 ea\u0301 ';
+    const unit =
+        'আমি Bangla 123, বলি। العدد (مثال) 👨\u200D👩\u200D👧 ea\u0301 ';
     final sb = StringBuffer();
     while (sb.length < 1000000) {
       sb.write(unit);

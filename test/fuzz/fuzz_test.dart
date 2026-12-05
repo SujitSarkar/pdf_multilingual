@@ -39,11 +39,26 @@ const _fontNames = [
 
 // Code point ranges weighted towards complex scripts and tricky characters.
 const _ranges = [
-  (0x20, 0x7E), (0x0300, 0x036F), (0x0590, 0x05FF), (0x0600, 0x06FF),
-  (0x0900, 0x097F), (0x0980, 0x09FF), (0x0B80, 0x0BFF), (0x0D80, 0x0DFF),
-  (0x0E00, 0x0E7F), (0x1000, 0x109F), (0x1780, 0x17FF), (0x200B, 0x200F),
-  (0x202A, 0x202E), (0x2066, 0x2069), (0xFE00, 0xFE0F), (0x1F300, 0x1F6FF),
-  (0x1F3FB, 0x1F3FF), (0xE0100, 0xE01EF), (0x0A, 0x0A), (0x25CC, 0x25CC),
+  (0x20, 0x7E),
+  (0x0300, 0x036F),
+  (0x0590, 0x05FF),
+  (0x0600, 0x06FF),
+  (0x0900, 0x097F),
+  (0x0980, 0x09FF),
+  (0x0B80, 0x0BFF),
+  (0x0D80, 0x0DFF),
+  (0x0E00, 0x0E7F),
+  (0x1000, 0x109F),
+  (0x1780, 0x17FF),
+  (0x200B, 0x200F),
+  (0x202A, 0x202E),
+  (0x2066, 0x2069),
+  (0xFE00, 0xFE0F),
+  (0x1F300, 0x1F6FF),
+  (0x1F3FB, 0x1F3FF),
+  (0xE0100, 0xE01EF),
+  (0x0A, 0x0A),
+  (0x25CC, 0x25CC),
 ];
 
 String randomText(Random r, int maxLen) {
@@ -81,14 +96,22 @@ void fuzzShaping(int iterations, int seed) {
       if (r.nextInt(8) == 0) Feature.parse('kern[2:5]=0'),
     ];
     final start = text.isEmpty ? 0 : r.nextInt(text.length + 1);
-    final end = start + (text.length == start ? 0 : r.nextInt(text.length - start + 1));
+    final end =
+        start + (text.length == start ? 0 : r.nextInt(text.length - start + 1));
     try {
-      final run = font.shape(text,
-          start: start, end: end, direction: dir, features: features);
+      final run = font.shape(
+        text,
+        start: start,
+        end: end,
+        direction: dir,
+        features: features,
+      );
       checkRun(run, font, text);
     } catch (e) {
-      fail('seed $seed iteration $it: shaping ${_describe(text)} '
-          '[$start,$end) with ${font.fontName} threw $e');
+      fail(
+        'seed $seed iteration $it: shaping ${_describe(text)} '
+        '[$start,$end) with ${font.fontName} threw $e',
+      );
     }
   }
 }
@@ -103,23 +126,32 @@ void fuzzLayout(int iterations, int seed) {
     var pos = 0;
     while (pos < text.length || styles.isEmpty) {
       final end = min(text.length, pos + 1 + r.nextInt(30));
-      styles.add(MlStyleRange(
+      styles.add(
+        MlStyleRange(
           pos,
           end,
           MlRunStyle(
-              fonts: order.take(1 + r.nextInt(order.length)).toList(),
-              fontSize: 4 + r.nextDouble() * 30,
-              letterSpacing: r.nextInt(3) == 0 ? r.nextDouble() * 3 : 0)));
+            fonts: order.take(1 + r.nextInt(order.length)).toList(),
+            fontSize: 4 + r.nextDouble() * 30,
+            letterSpacing: r.nextInt(3) == 0 ? r.nextDouble() * 3 : 0,
+          ),
+        ),
+      );
       pos = end;
       if (text.isEmpty) break;
     }
     try {
-      final engine = ParagraphEngine(text: text, styles: styles, baseRtl: r.nextBool());
+      final engine = ParagraphEngine(
+        text: text,
+        styles: styles,
+        baseRtl: r.nextBool(),
+      );
       final width = r.nextInt(5) == 0 ? 1.0 : 20 + r.nextDouble() * 400;
       final result = engine.layout(
-          maxWidth: width,
-          align: MlAlign.values[r.nextInt(MlAlign.values.length)],
-          maxLines: r.nextInt(4) == 0 ? 1 + r.nextInt(3) : null);
+        maxWidth: width,
+        align: MlAlign.values[r.nextInt(MlAlign.values.length)],
+        maxLines: r.nextInt(4) == 0 ? 1 + r.nextInt(3) : null,
+      );
       var prevEnd = 0;
       for (final l in result.lines) {
         expect(l.start, prevEnd, reason: 'lines are contiguous');
@@ -127,7 +159,9 @@ void fuzzLayout(int iterations, int seed) {
         prevEnd = l.end;
       }
     } catch (e, s) {
-      fail('seed $seed iteration $it: layout of ${_describe(text)} threw $e\n$s');
+      fail(
+        'seed $seed iteration $it: layout of ${_describe(text)} threw $e\n$s',
+      );
     }
   }
 }
@@ -137,22 +171,37 @@ Future<void> fuzzDocuments(int iterations, int seed) async {
   final fonts = [for (final f in _fontNames) MultilingualFont(fontBytes(f))];
   for (var it = 0; it < iterations; it++) {
     final doc = pw.Document(
-        theme: MultilingualTheme.withFonts(base: fonts[0], fallback: fonts.sublist(1)));
-    final paragraphs = [for (var i = 0; i < 1 + r.nextInt(6); i++) randomText(r, 200)];
-    doc.addPage(pw.MultiPage(
-        textDirection: r.nextBool() ? pw.TextDirection.rtl : pw.TextDirection.ltr,
+      theme: MultilingualTheme.withFonts(
+        base: fonts[0],
+        fallback: fonts.sublist(1),
+      ),
+    );
+    final paragraphs = [
+      for (var i = 0; i < 1 + r.nextInt(6); i++) randomText(r, 200),
+    ];
+    doc.addPage(
+      pw.MultiPage(
+        textDirection: r.nextBool()
+            ? pw.TextDirection.rtl
+            : pw.TextDirection.ltr,
         build: (_) => [
-              for (final p in paragraphs) MlParagraph(text: p),
-              MlTableHelper.fromTextArray(data: [
-                [randomText(r, 10), randomText(r, 10)],
-              ]),
-            ]));
+          for (final p in paragraphs) MlParagraph(text: p),
+          MlTableHelper.fromTextArray(
+            data: [
+              [randomText(r, 10), randomText(r, 10)],
+            ],
+          ),
+        ],
+      ),
+    );
     try {
       final bytes = await doc.save();
       expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
     } catch (e, s) {
-      fail('seed $seed iteration $it: document threw $e\n$s\n'
-          '${paragraphs.map(_describe).join('\n')}');
+      fail(
+        'seed $seed iteration $it: document threw $e\n$s\n'
+        '${paragraphs.map(_describe).join('\n')}',
+      );
     }
   }
 }
@@ -186,14 +235,17 @@ void fuzzFonts(int iterations, int seed) {
     } on FontFormatException {
       // Lazily parsed tables may be found corrupt while shaping.
     } catch (e, s) {
-      fail('seed $seed iteration $it: shaping with a corrupted font threw '
-          '$e\n$s');
+      fail(
+        'seed $seed iteration $it: shaping with a corrupted font threw '
+        '$e\n$s',
+      );
     }
   }
 }
 
-String _describe(String s) =>
-    s.runes.map((c) => 'U+${c.toRadixString(16).toUpperCase().padLeft(4, '0')}').join(' ');
+String _describe(String s) => s.runes
+    .map((c) => 'U+${c.toRadixString(16).toUpperCase().padLeft(4, '0')}')
+    .join(' ');
 
 /// Regression: a corrupted GSUB lookup subtable count (1 -> 122) used to
 /// make eager ligature parsing take minutes. Parsing now has a read budget,
@@ -217,16 +269,23 @@ void corruptSubtableCountFinishesQuickly() {
     final copy = Uint8List.fromList(bytes);
     ByteData.sublistView(copy).setUint16(lookup + 4, 122);
     final font = MultilingualFont(copy);
-    font.shape('\u1000\u103A\u1004\u1039\u1000\u1031\u102C\u1037 '
-        '\u101B\u1014\u103A\u1000\u102F\u1014\u103A');
+    font.shape(
+      '\u1000\u103A\u1004\u1039\u1000\u1031\u102C\u1037 '
+      '\u101B\u1014\u103A\u1000\u102F\u1014\u103A',
+    );
   }
-  expect(sw.elapsed, lessThan(const Duration(seconds: 60)),
-      reason: '$count corrupted variants');
+  expect(
+    sw.elapsed,
+    lessThan(const Duration(seconds: 60)),
+    reason: '$count corrupted variants',
+  );
 }
 
 void main() {
-  test('corrupted subtable counts do not stall parsing',
-      corruptSubtableCountFinishesQuickly);
+  test(
+    'corrupted subtable counts do not stall parsing',
+    corruptSubtableCountFinishesQuickly,
+  );
 
   group('quick', () {
     test('shaping random text', () => fuzzShaping(300, _seed));
@@ -237,13 +296,25 @@ void main() {
 
   group('long', () {
     final n = _iterations > 0 ? _iterations : 20000;
-    test('shaping random text', () => fuzzShaping(n, _seed + 10),
-        timeout: Timeout.none);
-    test('laying out random paragraphs', () => fuzzLayout(n ~/ 10, _seed + 11),
-        timeout: Timeout.none);
-    test('building random documents', () => fuzzDocuments(n ~/ 200, _seed + 12),
-        timeout: Timeout.none);
-    test('corrupted fonts', () => fuzzFonts(n ~/ 4, _seed + 13),
-        timeout: Timeout.none);
+    test(
+      'shaping random text',
+      () => fuzzShaping(n, _seed + 10),
+      timeout: Timeout.none,
+    );
+    test(
+      'laying out random paragraphs',
+      () => fuzzLayout(n ~/ 10, _seed + 11),
+      timeout: Timeout.none,
+    );
+    test(
+      'building random documents',
+      () => fuzzDocuments(n ~/ 200, _seed + 12),
+      timeout: Timeout.none,
+    );
+    test(
+      'corrupted fonts',
+      () => fuzzFonts(n ~/ 4, _seed + 13),
+      timeout: Timeout.none,
+    );
   }, tags: ['fuzz']);
 }

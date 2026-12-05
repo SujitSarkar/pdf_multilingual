@@ -13,6 +13,7 @@ import '../itemize/font_itemizer.dart';
 import '../itemize/script_itemizer.dart';
 import '../segment/grapheme.dart';
 import '../segment/line_break.dart';
+import '../shaping/ot_tag.dart' show scriptFromIso15924Tag;
 import '../shaping/types.dart';
 import '../unicode/props.dart';
 import 'multilingual_font.dart';
@@ -254,7 +255,7 @@ final class ParagraphEngine {
         start: item.start,
         end: item.end,
         direction: item.level.isOdd ? Direction.rtl : Direction.ltr,
-        script: item.script,
+        script: _otScript(item.script),
         language: item.style.language,
         features: item.style.features.isEmpty
             ? null
@@ -473,7 +474,7 @@ final class ParagraphEngine {
         start: s,
         end: e,
         direction: level.isOdd ? Direction.rtl : Direction.ltr,
-        script: item.script,
+        script: _otScript(item.script),
         language: item.style.language,
         features: item.style.features.isEmpty
             ? null
@@ -589,6 +590,18 @@ final class ParagraphEngine {
       }
       x += f.width + spaces * f.justifySpace;
     }
+  }
+
+  /// The shaper's script (an ISO 15924 tag, HarfBuzz `hb_script_t`) for a
+  /// Unicode Script property value, or null to let the shaper guess
+  /// (Common, Inherited, Unknown).
+  static int? _otScript(int script) {
+    if (script == ScriptValue.Zyyy ||
+        script == ScriptValue.Zinh ||
+        script == ScriptValue.Zzzz) {
+      return null;
+    }
+    return scriptFromIso15924Tag(scriptTag(script));
   }
 
   static bool _isJoiningScript(int script) {

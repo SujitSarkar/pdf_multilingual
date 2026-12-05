@@ -257,8 +257,9 @@ List<ScriptRun> itemizeScripts(String text, [int start = 0, int? end]) {
       final narrowed = _narrow(pending, scx);
       if (narrowed.isEmpty) {
         // Incompatible constraints: close the leading run.
-        if (pending != null && pending.isNotEmpty)
+        if (pending != null && pending.isNotEmpty) {
           resolveLeading(pending.first);
+        }
         startRun(at, _unresolved);
         pending = List<int>.of(scx);
       } else {
