@@ -1,0 +1,160 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 3 * * *' # nightly: fuzzing + full conformance
+
+env:
+  FLUTTER_VERSION: '3.50.1'
+  HB_VERSION: '10.2.0'
+  UNICODE_VERSION: '18.0.0'
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: dart pub get
+      - run: dart format --output=none --set-exit-if-changed lib test tool
+      - run: dart analyze --fatal-infos
+      - name: Unicode tables are up to date
+        run: |
+          mkdir -p ~/.cache/pdf_multilingual/ucd
+          curl -fsSL -o /tmp/UCD.zip https://www.unicode.org/Public/${UNICODE_VERSION}/ucd/UCD.zip
+          unzip -q -o /tmp/UCD.zip -d ~/.cache/pdf_multilingual/ucd
+          dart run tool/gen_unicode.dart
+          git diff --exit-code lib/src/unicode/tables.g.dart
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: dart pub get
+      - name: Cache conformance data
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pdf_multilingual
+          key: conformance-ucd${{ env.UNICODE_VERSION }}-hb${{ env.HB_VERSION }}
+      - name: Fetch Unicode data and HarfBuzz test suite
+        shell: bash
+        run: |
+          C=~/.cache/pdf_multilingual
+          if [ ! -f $C/ucd/UnicodeData.txt ]; then
+            mkdir -p $C/ucd
+            curl -fsSL -o /tmp/UCD.zip https://www.unicode.org/Public/${UNICODE_VERSION}/ucd/UCD.zip
+            unzip -q -o /tmp/UCD.zip -d $C/ucd
+          fi
+          if [ ! -d $C/harfbuzz_src/harfbuzz ]; then
+            git clone -q --depth 1 --branch ${HB_VERSION} https://github.com/harfbuzz/harfbuzz.git $C/harfbuzz_src/harfbuzz
+          fi
+      - name: Install PDF verification tools (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils qpdf mupdf-tools fonttools
+      - name: Install PDF verification tools (macOS)
+        if: runner.os == 'macOS'
+        run: brew install poppler qpdf mupdf-tools fonttools
+      - run: dart test --reporter=expanded
+      - name: Web compile and tests
+        if: runner.os == 'Linux'
+        run: dart test -p chrome --tags web
+
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: dart pub get
+      - name: Fetch conformance data
+        run: |
+          C=~/.cache/pdf_multilingual
+          mkdir -p $C/ucd
+          curl -fsSL -o /tmp/UCD.zip https://www.unicode.org/Public/${UNICODE_VERSION}/ucd/UCD.zip
+          unzip -q -o /tmp/UCD.zip -d $C/ucd
+          git clone -q --depth 1 --branch ${HB_VERSION} https://github.com/harfbuzz/harfbuzz.git $C/harfbuzz_src/harfbuzz
+          sudo apt-get update && sudo apt-get install -y poppler-utils qpdf mupdf-tools fonttools
+      - run: dart pub global activate coverage
+      - run: dart pub global run coverage:test_with_coverage -- --exclude-tags slow
+      - name: Coverage gate (90% of lib/src, generated tables excluded)
+        run: dart run tool/coverage_gate.dart coverage/lcov.info 90
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: dart pub get
+      - name: Size budget
+        run: dart run tool/size_report.dart --check
+      - name: Publish dry run
+        run: dart pub publish --dry-run
+      - name: pana score
+        run: |
+          dart pub global activate pana
+          dart pub global run pana --exit-code-threshold 0 .
+
+  example:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - working-directory: example
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+          flutter build web
+
+  benchmarks:
+    runs-on: ubuntu-latest
+    if: github.event_name != 'schedule'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: dart pub get
+      - run: dart run tool/bench/run.dart --check
+
+  fuzz:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: dart pub get
+      - run: dart test --tags fuzz --run-skipped -j 1 --timeout 30m

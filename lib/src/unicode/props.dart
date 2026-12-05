@@ -66,7 +66,10 @@ int indicConjunctBreak(int cp) => (_seg[cp] >> 5) & 3;
 bool isExtendedPictographic(int cp) => _seg[cp] & 0x80 != 0;
 
 /// Joining_Type as a [JoiningTypeValue] constant.
-int joiningType(int cp) => _jt[cp];
+int joiningType(int cp) => _jt[cp] & 7;
+
+/// Default_Ignorable_Code_Point (DerivedCoreProperties).
+bool isDefaultIgnorable(int cp) => _jt[cp] & 8 != 0;
 
 /// ISO 15924 code for a [ScriptValue] (e.g. `Beng`).
 String scriptCode(int script) => scriptNames[script];

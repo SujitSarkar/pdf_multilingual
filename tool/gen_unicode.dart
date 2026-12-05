@@ -213,9 +213,18 @@ void main(List<String> args) {
 
   // ---- Joining type.
   const jtNames = ['U', 'C', 'D', 'L', 'R', 'T'];
-  emitTrie('joiningType',
-      _enumProperty('extracted/DerivedJoiningType.txt', jtNames, 'U'),
-      comment: 'Joining_Type, values index [joiningTypeNames].');
+  final jt = _enumProperty('extracted/DerivedJoiningType.txt', jtNames, 'U');
+  for (final line in _dataLines('DerivedCoreProperties.txt')) {
+    if (line[1] == 'Default_Ignorable_Code_Point') {
+      final r = _range(line[0]);
+      for (var c = r.$1; c <= r.$2; c++) {
+        jt[c] |= 8;
+      }
+    }
+  }
+  emitTrie('joiningType', jt,
+      comment: 'Joining_Type in bits 0-2 (index [joiningTypeNames]); '
+          'bit 3 = Default_Ignorable_Code_Point.');
   emitNames('joiningType', jtNames);
 
   // ---- Canonical decomposition (one level) and composition.
