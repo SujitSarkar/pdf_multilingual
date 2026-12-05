@@ -4,9 +4,7 @@
 // mechanically transliterating them (no tables or regexes are hand-copied):
 //
 //   lib/src/shaping/shapers/use_table.g.dart
-//     from hb-ot-shaper-use-table.hh (the packtab category lookup) and
-//     hb-ot-shaper-arabic-table.hh (the packtab joining-type lookup, used by
-//     the temporary Arabic joining copy in use_arabic_joining.dart).
+//     from hb-ot-shaper-use-table.hh (the packtab category lookup).
 //   lib/src/shaping/shapers/use_machine.g.dart
 //     from hb-ot-shaper-use-machine.hh (the Ragel-generated syllable
 //     machine: category constants, flat tables and the action switch) and
@@ -46,13 +44,10 @@ void main(List<String> args) {
   }
   final machine = File('$src/hb-ot-shaper-use-machine.hh').readAsStringSync();
   final useTable = File('$src/hb-ot-shaper-use-table.hh').readAsStringSync();
-  final arabicTable = File(
-    '$src/hb-ot-shaper-arabic-table.hh',
-  ).readAsStringSync();
 
   final categories = _categories(machine);
   _writeMachine(machine, categories);
-  _writeTable(useTable, arabicTable, categories);
+  _writeTable(useTable, categories);
 }
 
 // ---------------------------------------------------------------------------
@@ -184,11 +179,7 @@ String _returnExpr(String text, String function) {
   return m.group(1)!;
 }
 
-void _writeTable(
-  String useTable,
-  String arabicTable,
-  Map<String, int> categories,
-) {
+void _writeTable(String useTable, Map<String, int> categories) {
   // Only the default (not HB_OPTIMIZE_SIZE) variant.
   final start = useTable.indexOf('#ifndef HB_OPTIMIZE_SIZE');
   final end = useTable.indexOf('#else', start);
@@ -203,19 +194,10 @@ void _writeTable(
     '_useU16',
   );
 
-  final arabicU8 = _array(arabicTable, '_hb_arabic_joining_u8');
-  final arabicExpr = _packtabExpr(
-    _returnExpr(arabicTable, '_hb_arabic_joining_joining_type'),
-    '_hb_arabic_joining',
-    const {},
-    '_joiningU8',
-    null,
-  );
-
-  final files = 'hb-ot-shaper-use-table.hh, hb-ot-shaper-arabic-table.hh';
+  const files = 'hb-ot-shaper-use-table.hh';
   final out = StringBuffer(_header.replaceAll('%FILES%', files))
     ..writeln()
-    ..writeln('/// USE category tables and the Arabic joining-type table.')
+    ..writeln('/// USE category tables.')
     ..writeln('library;')
     ..writeln()
     ..writeln("import 'dart:convert';")
@@ -241,19 +223,7 @@ void _writeTable(
     ..writeln(
       '/// `hb_use_get_category`: the USE category of [u] (a `UseCat` value).',
     )
-    ..writeln('int useGetCategory(int u) => $useExpr;')
-    ..writeln()
-    ..writeln('final Uint8List _joiningU8 = base64Decode(')
-    ..writeln("    '${_b64u8(arabicU8)}');")
-    ..writeln()
-    ..writeln(
-      '/// `joining_type` (`_hb_arabic_joining_joining_type`) of HarfBuzz\'s',
-    )
-    ..writeln(
-      '/// Arabic shaper: U=0, L=1, R=2, D=3, ALAPH=4, DALATH_RISH=5, T=6,',
-    )
-    ..writeln('/// X=7 (use the general category).')
-    ..writeln('int hbArabicJoiningType(int u) => $arabicExpr;');
+    ..writeln('int useGetCategory(int u) => $useExpr;');
   _write('use_table.g.dart', out.toString());
 }
 

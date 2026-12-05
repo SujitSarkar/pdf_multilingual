@@ -16,9 +16,10 @@ import '../normalize.dart';
 import '../ot_tag.dart';
 import '../plan.dart';
 import '../unicode_funcs.dart' as uf;
+import 'arabic.dart'
+    show ArabicShapePlan, arabicDataCreate, hasArabicJoining, setupMasksArabicPlan;
 import 'shaper.dart';
 import 'syllabic.dart';
-import 'use_arabic_joining.dart';
 import 'use_machine.g.dart';
 import 'use_table.g.dart';
 import 'vowel_constraints.dart';
@@ -131,12 +132,12 @@ void _collectFeaturesUse(ShapePlanner planner) {
 final class _UsePlan {
   _UsePlan(this.rphfMask, this.arabicPlan);
   final int rphfMask;
-  final UseArabicPlan? arabicPlan;
+  final ArabicShapePlan? arabicPlan;
 }
 
 Object? _dataCreateUse(ShapePlan plan) => _UsePlan(
   plan.map.get1Mask(_rphf),
-  hasArabicJoining(plan.script) ? dataCreateArabicForUse(plan) : null,
+  hasArabicJoining(plan.script) ? arabicDataCreate(plan) : null,
 );
 
 void _setupMasksUse(ShapePlan plan, Buffer buffer, FontInstance font) {
@@ -145,7 +146,7 @@ void _setupMasksUse(ShapePlan plan, Buffer buffer, FontInstance font) {
   // Do this before allocating use_category().
   final arabicPlan = usePlan.arabicPlan;
   if (arabicPlan != null) {
-    setupMasksArabicPlanForUse(arabicPlan, buffer, plan.script);
+    setupMasksArabicPlan(arabicPlan, buffer, plan.script);
   }
 
   // We cannot setup masks here. We save information about characters and
