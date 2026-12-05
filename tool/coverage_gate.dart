@@ -16,8 +16,9 @@ void main(List<String> args) {
     if (line.startsWith('SF:')) {
       current = line.substring(3);
     } else if (line.startsWith('DA:') && current != null) {
-      if (!current.contains('lib/src/') || current.endsWith('.g.dart'))
+      if (!current.contains('lib/src/') || current.endsWith('.g.dart')) {
         continue;
+      }
       final count = int.parse(line.split(',')[1]);
       found++;
       if (count > 0) hit++;

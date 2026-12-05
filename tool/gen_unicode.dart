@@ -316,8 +316,9 @@ void main(List<String> args) {
         (cp >= 0xFB50 && cp <= 0xFDFF) || (cp >= 0xFE70 && cp <= 0xFEFF);
     if (!inBlock || !f[5].startsWith('<')) continue;
     final tag = f[5].substring(1, f[5].indexOf('>'));
-    if (!const {'initial', 'medial', 'final', 'isolated'}.contains(tag))
+    if (!const {'initial', 'medial', 'final', 'isolated'}.contains(tag)) {
       continue;
+    }
     final parts = f[5]
         .substring(f[5].indexOf('>') + 1)
         .trim()

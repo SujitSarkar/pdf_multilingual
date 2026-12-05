@@ -48,8 +48,9 @@ void main(List<String> args) {
     raw += base64.decode(m.group(1)!).length;
   }
   stdout.writeln('Unicode tables: ${(raw / 1024).toStringAsFixed(1)} KB raw');
-  if (raw > 145 * 1024)
+  if (raw > 145 * 1024) {
     failures.add('Unicode tables ${raw ~/ 1024} KB > 145 KB');
+  }
 
   // 3. lib/ source size.
   var src = 0;
@@ -57,8 +58,9 @@ void main(List<String> args) {
     if (f is File && f.path.endsWith('.dart')) src += f.lengthSync();
   }
   stdout.writeln('lib/ Dart source: ${(src / 1024).toStringAsFixed(1)} KB');
-  if (src > 1200 * 1024)
+  if (src > 1200 * 1024) {
     failures.add('lib/ source ${src ~/ 1024} KB > 1200 KB');
+  }
 
   for (final f in failures) {
     stderr.writeln('BUDGET: $f');
