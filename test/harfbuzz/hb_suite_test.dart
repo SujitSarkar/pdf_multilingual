@@ -22,6 +22,7 @@ import 'package:pdf_multilingual/src/opentype/font.dart';
 import 'package:pdf_multilingual/src/shaping/ot_tag.dart';
 import 'package:pdf_multilingual/src/shaping/serialize.dart';
 import 'package:pdf_multilingual/src/shaping/shape.dart';
+import 'package:pdf_multilingual/src/shaping/shapers/registry.dart';
 import 'package:pdf_multilingual/src/shaping/types.dart';
 import 'package:test/test.dart';
 
@@ -39,9 +40,18 @@ const _skipGroups = [
 ];
 
 /// File groups whose shaper is still a placeholder.
-const _pendingGroups = [
-  'arabic-', 'indic-', 'khmer-', 'myanmar-', 'use-', 'use.', 'sinhala', //
-  'tibetan-', 'mongolian-', 'vowel-constraint',
+// A file group is pending while the shaper it exercises is a placeholder,
+// so porting a shaper (and pointing registry.dart at it) is enough to make
+// its tests count.
+final _pendingGroups = [
+  if (arabicShaper.isPlaceholder) ...['arabic-', 'mongolian-'],
+  if (indicShaper.isPlaceholder) 'indic-',
+  if (khmerShaper.isPlaceholder) 'khmer-',
+  if (myanmarShaper.isPlaceholder) 'myanmar-',
+  if (useShaper.isPlaceholder) ...['use-', 'use.', 'sinhala', 'tibetan-'],
+  if ([indicShaper, khmerShaper, myanmarShaper, useShaper]
+      .any((s) => s.isPlaceholder))
+    'vowel-constraint',
 ];
 
 enum _Status { pass, fail, skip, pending }
