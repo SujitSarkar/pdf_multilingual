@@ -146,7 +146,7 @@ pdf_multilingual/
 
 ### 3.2 Unicode data (generated, compact)
 - Source: Unicode Character Database (pinned version, latest at implementation time: 17.0 or newer), plus HarfBuzz's derived Indic/USE category data (MIT; attributed in LICENSE).
-- Stored as two-stage packed tries in `Uint8List` constants. Budget: **≤ 80 KB** of tables in total.
+- Stored as adaptive three-stage packed tries (base64 string constants). Budget: **≤ 130 KB** of tables in total (126 KB measured for Unicode 18.0, including script extensions, joining types, decompositions and Arabic presentation forms).
 - `tool/gen_unicode.dart` regenerates the tables. CI checks that the generated file is up to date.
 
 ### 3.3 Shaping pipeline (per run)
@@ -459,8 +459,8 @@ Widget-specific cases:
 
 | Item | Budget |
 |---|---|
-| Generated Unicode tables | ≤ 80 KB |
-| Dart source in `lib/` | ≤ 350 KB uncompressed |
+| Generated Unicode tables | ≤ 130 KB |
+| Dart source in `lib/` | ≤ 1.2 MB uncompressed (the HarfBuzz port and the tables) |
 | Pub archive (`dart pub publish --dry-run`) | ≤ 500 KB |
 | Release app size increase (example app, `flutter build apk --analyze-size`, arm64) | ≤ 600 KB |
 | Bundled fonts | **0** |

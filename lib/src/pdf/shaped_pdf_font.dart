@@ -119,15 +119,15 @@ class ShapedPdfFont extends PdfFont {
     String? fontName,
     this.clusterUnits = ClusterUnits.utf16,
     int shapeCacheSize = 256,
-  })  : _cacheSize = shapeCacheSize,
-        info = SfntInfo.parse(sfnt),
-        super.create(pdfDocument, subtype: '/Type0') {
+  }) : _cacheSize = shapeCacheSize,
+       info = SfntInfo.parse(sfnt),
+       super.create(pdfDocument, subtype: '/Type0') {
     _fontName = fontName == null ? info.pdfName : _sanitize(fontName);
     _outline = sfnt.has('CFF2')
         ? _Outline.cff2
         : sfnt.has('CFF ')
-            ? _Outline.cff
-            : _Outline.trueType;
+        ? _Outline.cff
+        : _Outline.trueType;
     _used = Uint8List(info.numGlyphs > 0 ? info.numGlyphs : 1);
     _cidFont = PdfObject<PdfDict>(pdfDocument, params: PdfDict());
     _descriptor = PdfObject<PdfDict>(pdfDocument, params: PdfDict());
@@ -195,7 +195,6 @@ class ShapedPdfFont extends PdfFont {
     return null;
   }();
 
-
   @override
   String get fontName => _fontName;
 
@@ -210,9 +209,9 @@ class ShapedPdfFont extends PdfFont {
 
   /// Glyph IDs drawn so far, ascending.
   List<int> get usedGlyphs => [
-        for (var g = 0; g < _used.length; g++)
-          if (_used[g] != 0) g
-      ];
+    for (var g = 0; g < _used.length; g++)
+      if (_used[g] != 0) g,
+  ];
 
   /// The text each used glyph maps to in the ToUnicode CMap.
   Map<int, String> get toUnicodeMap {
@@ -292,20 +291,30 @@ class ShapedPdfFont extends PdfFont {
     final pending = _pending;
     if (pending != null && identical(text, pending.source)) {
       _pending = null;
-      _emit(stream, pending.run, pending.source,
-          inArray: true,
-          fontSize: pending.fontSize,
-          rise: pending.rise,
-          charSpace: pending.charSpace);
+      _emit(
+        stream,
+        pending.run,
+        pending.source,
+        start: pending.start,
+        end: pending.end,
+        inArray: true,
+        fontSize: pending.fontSize,
+        rise: pending.rise,
+        charSpace: pending.charSpace,
+      );
       return;
     }
     if (text.isEmpty) return;
     final state = readDrawStringState(stream);
-    _emit(stream, shape(text), text,
-        inArray: true,
-        fontSize: state?.fontSize,
-        rise: state?.rise ?? 0,
-        charSpace: state?.charSpace ?? 0);
+    _emit(
+      stream,
+      shape(text),
+      text,
+      inArray: true,
+      fontSize: state?.fontSize,
+      rise: state?.rise ?? 0,
+      charSpace: state?.charSpace ?? 0,
+    );
   }
 
   /// Writes the text-showing operators for an already shaped [run] of
@@ -330,9 +339,20 @@ class ShapedPdfFont extends PdfFont {
     required double fontSize,
     double rise = 0,
     double charSpace = 0,
+    int start = 0,
+    int? end,
   }) {
-    _emit(stream, run, source,
-        inArray: false, fontSize: fontSize, rise: rise, charSpace: charSpace);
+    _emit(
+      stream,
+      run,
+      source,
+      start: start,
+      end: end ?? source.length,
+      inArray: false,
+      fontSize: fontSize,
+      rise: rise,
+      charSpace: charSpace,
+    );
   }
 
   /// Draws an already shaped [run] of [source] with
@@ -352,14 +372,32 @@ class ShapedPdfFont extends PdfFont {
     double? rise,
     double? charSpace,
     PdfTextRenderingMode mode = PdfTextRenderingMode.fill,
+    int start = 0,
+    int? end,
   }) {
     // A distinct String instance, so putText can recognise it by identity
     // even if the same text is drawn normally elsewhere.
     final key = String.fromCharCodes(source.codeUnits);
-    _pending = _PendingRun(run, key, fontSize, rise ?? 0, charSpace ?? 0);
+    _pending = _PendingRun(
+      run,
+      key,
+      start,
+      end ?? source.length,
+      fontSize,
+      rise ?? 0,
+      charSpace ?? 0,
+    );
     try {
-      canvas.drawString(this, fontSize, key, x, y,
-          rise: rise, charSpace: charSpace, mode: mode);
+      canvas.drawString(
+        this,
+        fontSize,
+        key,
+        x,
+        y,
+        rise: rise,
+        charSpace: charSpace,
+        mode: mode,
+      );
     } finally {
       _pending = null;
     }
@@ -372,6 +410,8 @@ class ShapedPdfFont extends PdfFont {
     PdfStream s,
     ShapedRun run,
     String source, {
+    int start = 0,
+    int? end,
     required bool inArray,
     required double? fontSize,
     required double rise,
@@ -385,7 +425,7 @@ class ShapedPdfFont extends PdfFont {
       final glyphK = 1000.0 / info.unitsPerEm; // hmtx units -> 1/1000 em
       final hasSize = fontSize != null && fontSize != 0;
       final tcK = hasSize ? charSpace * 1000.0 / fontSize : 0.0;
-      final clusters = _clusters(run, source);
+      final clusters = _clusters(run, source, start, end ?? source.length);
 
       // Pen position (1/1000 em) before each glyph, in visual order, with
       // letter spacing after each cluster.
@@ -506,7 +546,12 @@ class ShapedPdfFont extends PdfFont {
 
   /// Splits [run] into clusters (visual order) and decides, per cluster,
   /// whether ToUnicode alone reproduces its text.
-  List<_Cluster> _clusters(ShapedRun run, String source) {
+  List<_Cluster> _clusters(
+    ShapedRun run,
+    String source,
+    int rangeStart,
+    int rangeEnd,
+  ) {
     final n = run.length;
     final cl = run.clusters;
     final rtl = run.direction.isBackward;
@@ -555,17 +600,20 @@ class ShapedPdfFont extends PdfFont {
     }
     if (!monotone) {
       // Glyph order doesn't follow the text: one span with all of it.
-      final fixed = <String?>[for (var i = 0; i < n; i++) _textOf(_gid(run, i))];
-      _assignFallback(run, 0, n, source, fixed);
-      return [_Cluster(0, n, rtl ? _reverseRunes(source) : source)];
+      final fixed = <String?>[
+        for (var i = 0; i < n; i++) _textOf(_gid(run, i)),
+      ];
+      final all = source.substring(rangeStart, rangeEnd);
+      _assignFallback(run, 0, n, all, fixed);
+      return [_Cluster(0, n, rtl ? _reverseRunes(all) : all)];
     }
 
     final out = <_Cluster>[];
     for (final (a, b) in groups) {
       final v = cl[a];
       final next = nextOf[v];
-      final from = v == minV ? 0 : unit(v);
-      final to = next == null ? source.length : unit(next);
+      final from = v == minV ? rangeStart : unit(v);
+      final to = next == null ? rangeEnd : unit(next);
       final text = from < to ? source.substring(from, to) : '';
       var needs = _needsActualText(run, a, b, rtl, text);
       // In RTL runs, multi-glyph or multi-character clusters always get
@@ -587,8 +635,9 @@ class ShapedPdfFont extends PdfFont {
       // poppler and MuPDF lay ActualText characters out left to right over
       // the span and then apply their RTL reordering to the whole line,
       // which restores logical order.
-      out.add(_Cluster(
-          a, b, needs ? (rtl ? _reverseRunes(text) : text) : null));
+      out.add(
+        _Cluster(a, b, needs ? (rtl ? _reverseRunes(text) : text) : null),
+      );
     }
     return out;
   }
@@ -633,8 +682,10 @@ class ShapedPdfFont extends PdfFont {
       if (text.length > prefix.length + suffix.length &&
           text.startsWith(prefix) &&
           text.endsWith(suffix)) {
-        _assigned[at(free)] =
-            text.substring(prefix.length, text.length - suffix.length);
+        _assigned[at(free)] = text.substring(
+          prefix.length,
+          text.length - suffix.length,
+        );
         return false;
       }
     }
@@ -645,8 +696,14 @@ class ShapedPdfFont extends PdfFont {
   /// Best-effort ToUnicode text for unmapped glyphs of an ActualText
   /// cluster: the cluster text minus the characters of the mapped glyphs
   /// goes to the first unmapped glyph (e.g. reph → "র্").
-  void _assignFallback(ShapedRun run, int a, int b, String text,
-      List<String?> fixed, {bool rtl = false}) {
+  void _assignFallback(
+    ShapedRun run,
+    int a,
+    int b,
+    String text,
+    List<String?> fixed, {
+    bool rtl = false,
+  }) {
     var rest = text;
     for (final f in fixed) {
       if (f == null) continue;
@@ -727,8 +784,12 @@ class ShapedPdfFont extends PdfFont {
         '/Type': const PdfName('/FontDescriptor'),
         '/FontName': PdfName('/$baseFont'),
         '/Flags': PdfNum(flags),
-        '/FontBBox': PdfArray.fromNum(
-            [k(info.xMin), k(info.yMin), k(info.xMax), k(info.yMax)]),
+        '/FontBBox': PdfArray.fromNum([
+          k(info.xMin),
+          k(info.yMin),
+          k(info.xMax),
+          k(info.yMax),
+        ]),
         '/ItalicAngle': PdfNum(info.italicAngle),
         '/Ascent': PdfNum(k(info.ascent)),
         '/Descent': PdfNum(k(info.descent)),
@@ -773,7 +834,7 @@ class ShapedPdfFont extends PdfFont {
       }
       final ws = [
         for (var t = i; t < j; t++)
-          _round3(info.advance(glyphs[t]) * 1000.0 / upem)
+          _round3(info.advance(glyphs[t]) * 1000.0 / upem),
       ];
       if (ws.length > 1 && ws.every((x) => x == ws.first)) {
         out.values
@@ -835,10 +896,20 @@ class ShapedPdfFont extends PdfFont {
 enum _Outline { trueType, cff, cff2 }
 
 final class _PendingRun {
-  _PendingRun(this.run, this.source, this.fontSize, this.rise, this.charSpace);
+  _PendingRun(
+    this.run,
+    this.source,
+    this.start,
+    this.end,
+    this.fontSize,
+    this.rise,
+    this.charSpace,
+  );
 
   final ShapedRun run;
   final String source;
+  final int start;
+  final int end;
   final double fontSize;
   final double rise;
   final double charSpace;

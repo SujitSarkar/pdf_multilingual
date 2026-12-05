@@ -4,7 +4,8 @@ import 'dart:typed_data';
 
 /// A growable big-endian byte buffer used to build font tables.
 final class ByteWriter {
-  ByteWriter([int capacity = 256]) : _buf = Uint8List(capacity < 16 ? 16 : capacity);
+  ByteWriter([int capacity = 256])
+    : _buf = Uint8List(capacity < 16 ? 16 : capacity);
 
   Uint8List _buf;
   int _len = 0;
@@ -93,5 +94,6 @@ final class ByteWriter {
   }
 
   /// A copy of the written bytes.
-  Uint8List toBytes() => Uint8List.fromList(Uint8List.sublistView(_buf, 0, _len));
+  Uint8List toBytes() =>
+      Uint8List.fromList(Uint8List.sublistView(_buf, 0, _len));
 }

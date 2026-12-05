@@ -56,7 +56,7 @@ DrawStringState? readDrawStringState(PdfStream s, {int maxScan = 2048}) {
   var i = bt + 2;
   while (i < end) {
     final c = buf[i];
-    if (_isWhite(c) || c == 0x5B /* [ */) {
+    if (_isWhite(c) || c == 0x5B /* [ */ ) {
       i++;
       continue;
     }

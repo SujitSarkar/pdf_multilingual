@@ -16,8 +16,11 @@ import 'dart:typed_data';
 /// `bfrange` entries; everything else is `bfchar`. Each block holds at most
 /// 100 entries, as the spec requires.
 Uint8List buildToUnicodeCMap(Map<int, String> map) {
-  final gids = map.keys.where((g) => g >= 0 && g <= 0xFFFF && map[g]!.isNotEmpty).toList()
-    ..sort();
+  final gids =
+      map.keys
+          .where((g) => g >= 0 && g <= 0xFFFF && map[g]!.isNotEmpty)
+          .toList()
+        ..sort();
   final ranges = <(int, int, List<int>)>[]; // first gid, last gid, dst units
   final chars = <(int, List<int>)>[];
 
@@ -57,15 +60,17 @@ Uint8List buildToUnicodeCMap(Map<int, String> map) {
   }
 
   final sb = StringBuffer()
-    ..write('/CIDInit /ProcSet findresource begin\n'
-        '12 dict begin\n'
-        'begincmap\n'
-        '/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n'
-        '/CMapName /Adobe-Identity-UCS def\n'
-        '/CMapType 2 def\n'
-        '1 begincodespacerange\n'
-        '<0000> <FFFF>\n'
-        'endcodespacerange\n');
+    ..write(
+      '/CIDInit /ProcSet findresource begin\n'
+      '12 dict begin\n'
+      'begincmap\n'
+      '/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n'
+      '/CMapName /Adobe-Identity-UCS def\n'
+      '/CMapType 2 def\n'
+      '1 begincodespacerange\n'
+      '<0000> <FFFF>\n'
+      'endcodespacerange\n',
+    );
   for (var b = 0; b < chars.length; b += 100) {
     final end = b + 100 < chars.length ? b + 100 : chars.length;
     sb.write('${end - b} beginbfchar\n');
@@ -95,10 +100,12 @@ Uint8List buildToUnicodeCMap(Map<int, String> map) {
     }
     sb.write('endbfrange\n');
   }
-  sb.write('endcmap\n'
-      'CMapName currentdict /CMap defineresource pop\n'
-      'end\n'
-      'end\n');
+  sb.write(
+    'endcmap\n'
+    'CMapName currentdict /CMap defineresource pop\n'
+    'end\n'
+    'end\n',
+  );
   return Uint8List.fromList(latin1.encode(sb.toString()));
 }
 

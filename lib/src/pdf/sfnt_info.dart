@@ -151,7 +151,8 @@ final class SfntInfo {
   /// An estimate of the dominant vertical stem width for the
   /// FontDescriptor's /StemV (fonts don't store it; viewers use it only
   /// for substitution).
-  int get stemV => (10 + 220 * ((weightClass.clamp(100, 900)) - 50) / 900).round();
+  int get stemV =>
+      (10 + 220 * ((weightClass.clamp(100, 900)) - 50) / 900).round();
 
   /// A PDF-safe font name: the PostScript name, else the family name, with
   /// characters outside `[A-Za-z0-9_.-]` removed.
@@ -159,7 +160,8 @@ final class SfntInfo {
     final raw = postScriptName ?? familyName ?? 'Font';
     final sb = StringBuffer();
     for (final c in raw.codeUnits) {
-      final ok = (c >= 0x30 && c <= 0x39) ||
+      final ok =
+          (c >= 0x30 && c <= 0x39) ||
           (c >= 0x41 && c <= 0x5A) ||
           (c >= 0x61 && c <= 0x7A) ||
           c == 0x2D ||

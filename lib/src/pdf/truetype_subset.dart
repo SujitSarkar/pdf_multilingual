@@ -249,7 +249,10 @@ final class TrueTypeSubsetter {
         final off = r.u16(o + 10);
         if (!r.inRange(strOff + off, len)) continue;
         final s = Uint8List.sublistView(
-            sfnt.bytes, r.base + strOff + off, r.base + strOff + off + len);
+          sfnt.bytes,
+          r.base + strOff + off,
+          r.base + strOff + off + len,
+        );
         records.add((r.u16(o), r.u16(o + 2), r.u16(o + 4), nameId, s));
       }
       records.sort((a, b) {
@@ -400,7 +403,8 @@ int tableChecksum(Uint8List data) {
   final n = data.length;
   var i = 0;
   for (; i + 4 <= n; i += 4) {
-    sum = (sum +
+    sum =
+        (sum +
             ((data[i] << 24) |
                 (data[i + 1] << 16) |
                 (data[i + 2] << 8) |

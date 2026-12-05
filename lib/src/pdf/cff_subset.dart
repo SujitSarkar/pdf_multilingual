@@ -70,7 +70,10 @@ final class CffSubsetter {
 
   /// Raw charstring of glyph [gid].
   Uint8List charString(int gid) => Uint8List.sublistView(
-      cff, _charStrings.itemStart(gid), _charStrings.itemEnd(gid));
+    cff,
+    _charStrings.itemStart(gid),
+    _charStrings.itemEnd(gid),
+  );
 
   /// Builds the subset CFF for [glyphs] (plus .notdef).
   Uint8List subset(Iterable<int> glyphs) {
@@ -140,8 +143,10 @@ final class CffSubsetter {
       }
       w.u16(n);
       fdSelect = w.toBytes();
-      final fdArray = _index(_top.int1(1236) ??
-          (throw FontFormatException('CID-keyed CFF without FDArray')));
+      final fdArray = _index(
+        _top.int1(1236) ??
+            (throw FontFormatException('CID-keyed CFF without FDArray')),
+      );
       for (var i = 0; i < fdArray.count; i++) {
         final fd = _Dict.parse(_r, fdArray.itemStart(i), fdArray.itemEnd(i));
         fdDicts.add(fd);
@@ -156,7 +161,10 @@ final class CffSubsetter {
     final privateSizes = <int>[]; // DICT size, without the Subrs INDEX
     for (final p in privates) {
       final d = _Dict.parse(
-          FontReader(ByteData.sublistView(p.dict)), 0, p.dict.length);
+        FontReader(ByteData.sublistView(p.dict)),
+        0,
+        p.dict.length,
+      );
       final w = ByteWriter(p.dict.length + 8);
       if (p.subrs == null) {
         d.write(w, skip: const {19});
@@ -182,10 +190,12 @@ final class CffSubsetter {
     if (charset != null || predefinedCharset != null) topSize += 6;
     topSize += 6; // CharStrings
     if (!isCidKeyed) topSize += 11; // Private size offset
-    if (isCidKeyed) topSize += 7 + 7 + 7; // CIDCount, FDArray, FDSelect (escaped ops)
+    if (isCidKeyed)
+      topSize += 7 + 7 + 7; // CIDCount, FDArray, FDSelect (escaped ops)
     final topIndexSize = _indexSize([topSize]);
 
-    var pos = 4 + _name.length + topIndexSize + _strings.length + _gsubrs.length;
+    var pos =
+        4 + _name.length + topIndexSize + _strings.length + _gsubrs.length;
     final charsetPos = pos;
     pos += charset?.length ?? 0;
     final fdSelectPos = pos;
@@ -384,10 +394,10 @@ final class _Index {
 int _offSizeFor(int maxOffset) => maxOffset < 0x100
     ? 1
     : maxOffset < 0x10000
-        ? 2
-        : maxOffset < 0x1000000
-            ? 3
-            : 4;
+    ? 2
+    : maxOffset < 0x1000000
+    ? 3
+    : 4;
 
 int _indexSize(List<int> itemSizes) {
   if (itemSizes.isEmpty) return 2;
@@ -463,10 +473,26 @@ final class _Dict {
               done = true;
               break;
             }
-            sb.write(const [
-              '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '.', 'E',
-              'E-', '', '-', ''
-            ][nib]);
+            sb.write(
+              const [
+                '0',
+                '1',
+                '2',
+                '3',
+                '4',
+                '5',
+                '6',
+                '7',
+                '8',
+                '9',
+                '.',
+                'E',
+                'E-',
+                '',
+                '-',
+                '',
+              ][nib],
+            );
           }
         }
         operands.add(num.tryParse(sb.toString()) ?? 0);
