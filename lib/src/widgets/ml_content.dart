@@ -101,8 +101,9 @@ class MlParagraph extends pw.StatelessWidget {
   );
 }
 
-/// Multilingual version of `pw.Bullet`: same parameters. With a
-/// right-to-left [textDirection] the bullet is placed on the right.
+/// Multilingual version of `pw.Bullet`: same parameters. For right-to-left
+/// text ([textDirection], or the ambient `pw.Directionality`) the bullet is
+/// on the right and `textAlign` is mirrored (left means the start side).
 class MlBullet extends pw.StatelessWidget {
   MlBullet({
     this.text,
@@ -151,23 +152,34 @@ class MlBullet extends pw.StatelessWidget {
           ? pw.SizedBox()
           : MlText(
               text!,
-              textAlign: textAlign,
+              // Mirrored for right-to-left text: left means the start side.
+              textAlign: rtl ? _mirror(textAlign) : textAlign,
               style: pw.Theme.of(context).bulletStyle.merge(style),
               textDirection: dir,
             ),
     );
+    // The Row lays its children out from the start side of [dir].
     return pw.Container(
       margin: margin,
       padding: padding,
-      child: pw.Row(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
-        children: rtl ? [body, bullet] : [bullet, body],
+      child: pw.Directionality(
+        textDirection: dir,
+        child: pw.Row(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [bullet, body],
+        ),
       ),
     );
   }
 }
 
 /// Multilingual version of `pw.Watermark.text`.
+pw.TextAlign _mirror(pw.TextAlign a) => switch (a) {
+  pw.TextAlign.left => pw.TextAlign.right,
+  pw.TextAlign.right => pw.TextAlign.left,
+  _ => a,
+};
+
 class MlWatermark extends pw.StatelessWidget {
   MlWatermark.text(
     String text, {

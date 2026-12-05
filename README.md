@@ -25,6 +25,23 @@ conjuncts, Devanagari vowel signs, Arabic joining forms, Thai tone marks.
 - **Small and pure Dart**: no native code, no bundled fonts. Works on
   Android, iOS, macOS, Windows, Linux and the web.
 
+## Examples
+
+Pages from PDFs built by the [example app](https://github.com/SujitSarkar/pdf_multilingual/tree/main/example)
+(rendered with poppler):
+
+**Many scripts on one page**: Bengali, Hindi, Tamil, Thai, Khmer, Arabic and Urdu, each shaped with its own font.
+
+![Many scripts on one page](https://raw.githubusercontent.com/SujitSarkar/pdf_multilingual/main/screenshots/many_languages.webp)
+
+**Bengali invoice**: conjuncts, reph and vowel signs in the plain `pdf` widgets (`Header`, `Paragraph`, `TableHelper`, `Bullet`).
+
+![Bengali invoice](https://raw.githubusercontent.com/SujitSarkar/pdf_multilingual/main/screenshots/bengali_invoice.webp)
+
+**Arabic and Urdu, right to left**: joined letters, mixed-direction text, and a mirrored table and bullets with the `Ml*` widgets.
+
+![Arabic and Urdu report](https://raw.githubusercontent.com/SujitSarkar/pdf_multilingual/main/screenshots/arabic_urdu_rtl.webp)
+
 ## Install
 
 ```yaml
@@ -112,6 +129,11 @@ pw.Directionality(
   ]),
 );
 ```
+
+A right-to-left table is mirrored: the first column is on the right, and
+left and right alignments swap, so `Alignment.centerLeft` means the start
+side. Give the data, `columnWidths` and alignments in reading order, as for a
+left-to-right table. `MlBullet` puts the bullet on the right.
 
 `MlText` flows across pages in a `MultiPage` (`overflow: pw.TextOverflow.span`
 is the default for `MlParagraph`). It supports `textAlign` (including
@@ -205,20 +227,6 @@ dedicated shaping logic and are tested against HarfBuzz:
 | Hangul | Korean |
 | Hebrew | Hebrew, Yiddish |
 | Default | Latin, Greek, Cyrillic, Armenian, Georgian, Ethiopic, Cherokee, CJK, and every other script |
-
-## Migrating from `dart-pdf-extended` (Bijoy/ANSI)
-
-The old fork converted Bengali text to Bijoy (ANSI) encoding and drew it with
-an ANSI font such as SutonnyMJ. The PDFs looked right, but copied text came
-out garbled and only Bengali was supported. With `pdf_multilingual` you use
-the upstream `pdf` package and a real Unicode font:
-
-1. Depend on `pdf: ^3.13.1` and `pdf_multilingual` instead of the fork.
-2. Replace `Document(isAnsiSupportedText: true, ansiFont: …, unicodeFont: …)`
-   with `Document(theme: MultilingualTheme.withFonts(base: MultilingualFont(bengaliUnicodeFont), fallback: [MultilingualFont(latinFont)]))`.
-3. Remove `isAnsiSupportedText:` from `Text` widgets. No conversion is needed.
-4. Replace the ANSI font (SutonnyMJ etc.) with a Unicode Bengali font, for
-   example Noto Sans Bengali, Hind Siliguri or Kalpurush.
 
 ## How it works
 

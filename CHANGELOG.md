@@ -1,3 +1,15 @@
+## 0.1.1
+
+- Fixed: in right-to-left text, `MlBullet` put the bullet on the left and
+  `MlChartLegend` put the swatch after the label (the `Row` reversed them a
+  second time).
+- `MlTableHelper.fromTextArray` mirrors right-to-left tables: the first
+  column is on the right, and left/right alignments swap. Column indices
+  (`columnWidths`, `cellAlignments`, `cellDecoration`) stay in reading order.
+  `MlBullet` mirrors `textAlign` the same way.
+- README and pub.dev screenshots of sample output; removed the migration
+  section.
+
 ## 0.1.0
 
 First release.
