@@ -35,6 +35,9 @@ import '../types.dart';
 import 'default.dart';
 import 'hangul.dart';
 import 'hebrew.dart';
+import 'indic.dart';
+import 'khmer.dart';
+import 'myanmar.dart';
 import 'shaper.dart';
 import 'thai.dart';
 import 'use.dart';
@@ -42,6 +45,9 @@ import 'use.dart';
 export 'default.dart';
 export 'hangul.dart' show hangulShaper;
 export 'hebrew.dart' show hebrewShaper;
+export 'indic.dart' show indicShaperImpl;
+export 'khmer.dart' show khmerShaperImpl;
+export 'myanmar.dart' show myanmarShaperImpl, myanmarZawgyiShaperImpl;
 export 'syllabic.dart';
 export 'thai.dart' show thaiShaper;
 export 'use.dart' show universalShapingEngine;
@@ -50,17 +56,18 @@ export 'vowel_constraints.dart';
 /// Arabic and Syriac (not ported yet).
 const Shaper arabicShaper = arabicPlaceholder;
 
-/// Indic scripts (not ported yet).
-const Shaper indicShaper = indicPlaceholder;
+/// Indic scripts (`_hb_ot_shaper_indic`).
+const Shaper indicShaper = indicShaperImpl;
 
-/// Khmer (not ported yet).
-const Shaper khmerShaper = khmerPlaceholder;
+/// Khmer (`_hb_ot_shaper_khmer`).
+const Shaper khmerShaper = khmerShaperImpl;
 
-/// Myanmar (not ported yet).
-const Shaper myanmarShaper = myanmarPlaceholder;
+/// Myanmar (`_hb_ot_shaper_myanmar`).
+const Shaper myanmarShaper = myanmarShaperImpl;
 
-/// Myanmar Zawgyi (`Qaag`); HarfBuzz's own shaper is placeholder-like.
-const Shaper myanmarZawgyiShaper = myanmarZawgyiPlaceholder;
+/// Myanmar Zawgyi (`Qaag`, `_hb_ot_shaper_myanmar_zawgyi`): disables all
+/// automatic processing.
+const Shaper myanmarZawgyiShaper = myanmarZawgyiShaperImpl;
 
 /// Universal Shaping Engine.
 const Shaper useShaper = universalShapingEngine;

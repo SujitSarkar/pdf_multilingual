@@ -161,9 +161,6 @@ void main() {
     test('placeholders are flagged', () {
       for (final s in [
         arabicShaper,
-        indicShaper,
-        khmerShaper,
-        myanmarShaper,
       ]) {
         expect(s.isPlaceholder, isTrue, reason: s.name);
       }
@@ -171,6 +168,9 @@ void main() {
         expect(s.isPlaceholder, isFalse, reason: s.name);
       }
       expect(useShaper.isPlaceholder, isFalse, reason: useShaper.name);
+      for (final s in [indicShaper, khmerShaper, myanmarShaper, myanmarZawgyiShaper]) {
+        expect(s.isPlaceholder, isFalse, reason: s.name);
+      }
     });
 
     test('shaperFor picks the plan shaper', () {
