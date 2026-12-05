@@ -16,7 +16,8 @@ void main(List<String> args) {
     if (line.startsWith('SF:')) {
       current = line.substring(3);
     } else if (line.startsWith('DA:') && current != null) {
-      if (!current.contains('lib/src/') || current.endsWith('.g.dart')) continue;
+      if (!current.contains('lib/src/') || current.endsWith('.g.dart'))
+        continue;
       final count = int.parse(line.split(',')[1]);
       found++;
       if (count > 0) hit++;
@@ -26,12 +27,16 @@ void main(List<String> args) {
   }
   final pct = found == 0 ? 0.0 : 100.0 * hit / found;
   final worst = perFile.entries.toList()
-    ..sort((a, b) => (a.value.$2 / a.value.$1).compareTo(b.value.$2 / b.value.$1));
+    ..sort(
+      (a, b) => (a.value.$2 / a.value.$1).compareTo(b.value.$2 / b.value.$1),
+    );
   for (final e in worst.take(10)) {
     final p = 100.0 * e.value.$2 / e.value.$1;
     stdout.writeln('${p.toStringAsFixed(1).padLeft(6)}%  ${e.key}');
   }
-  stdout.writeln('Line coverage: ${pct.toStringAsFixed(2)}% ($hit/$found), '
-      'threshold $threshold%');
+  stdout.writeln(
+    'Line coverage: ${pct.toStringAsFixed(2)}% ($hit/$found), '
+    'threshold $threshold%',
+  );
   if (pct < threshold) exit(1);
 }

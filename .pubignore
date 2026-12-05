@@ -12,3 +12,10 @@ PLAN.md
 *.otf
 *.ttc
 .claude/
+example/android/
+example/ios/
+example/macos/
+example/web/
+example/test/
+example/*.iml
+example/pubspec.lock

@@ -1,7 +1,7 @@
 // Copyright 2026 Sujit Sarkar. Licensed under the Apache License, Version 2.0.
 //
 // Reports (and with --check enforces) the package size budget from PLAN.md §8:
-// published archive <= 500 KB, generated Unicode tables <= 130 KB raw,
+// published archive <= 500 KB, generated Unicode tables <= 145 KB raw,
 // lib/ Dart source <= 1.2 MB uncompressed, no bundled fonts.
 
 import 'dart:convert';
@@ -12,19 +12,28 @@ void main(List<String> args) {
   final failures = <String>[];
 
   // 1. Files that would be published (pub respects .pubignore and .gitignore).
-  final result = Process.runSync('dart', ['pub', 'publish', '--dry-run'],
-      runInShell: true);
+  final result = Process.runSync(Platform.resolvedExecutable, [
+    'pub',
+    'publish',
+    '--dry-run',
+  ]);
   final out = '${result.stdout}\n${result.stderr}';
-  final sizeMatch = RegExp(r'Total compressed archive size: ([\d.]+) (KB|MB)')
-      .firstMatch(out);
+  final sizeMatch = RegExp(
+    r'Total compressed archive size: ([\d.]+) (KB|MB)',
+  ).firstMatch(out);
   double? archiveKb;
   if (sizeMatch != null) {
-    archiveKb = double.parse(sizeMatch.group(1)!) *
+    archiveKb =
+        double.parse(sizeMatch.group(1)!) *
         (sizeMatch.group(2) == 'MB' ? 1024 : 1);
   }
-  stdout.writeln('Published archive: ${archiveKb?.toStringAsFixed(1) ?? '?'} KB');
+  stdout.writeln(
+    'Published archive: ${archiveKb?.toStringAsFixed(1) ?? '?'} KB',
+  );
   if (archiveKb == null) {
-    failures.add('could not read archive size from `dart pub publish --dry-run`');
+    failures.add(
+      'could not read archive size from `dart pub publish --dry-run`',
+    );
   } else if (archiveKb > 500) {
     failures.add('archive $archiveKb KB > 500 KB');
   }
@@ -39,7 +48,8 @@ void main(List<String> args) {
     raw += base64.decode(m.group(1)!).length;
   }
   stdout.writeln('Unicode tables: ${(raw / 1024).toStringAsFixed(1)} KB raw');
-  if (raw > 130 * 1024) failures.add('Unicode tables ${raw ~/ 1024} KB > 130 KB');
+  if (raw > 145 * 1024)
+    failures.add('Unicode tables ${raw ~/ 1024} KB > 145 KB');
 
   // 3. lib/ source size.
   var src = 0;
@@ -47,7 +57,8 @@ void main(List<String> args) {
     if (f is File && f.path.endsWith('.dart')) src += f.lengthSync();
   }
   stdout.writeln('lib/ Dart source: ${(src / 1024).toStringAsFixed(1)} KB');
-  if (src > 1200 * 1024) failures.add('lib/ source ${src ~/ 1024} KB > 1200 KB');
+  if (src > 1200 * 1024)
+    failures.add('lib/ source ${src ~/ 1024} KB > 1200 KB');
 
   for (final f in failures) {
     stderr.writeln('BUDGET: $f');

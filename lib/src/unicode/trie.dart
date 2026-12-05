@@ -56,8 +56,9 @@ final class CodePointTrie {
   /// U+FFFD's block default (0 for most properties).
   int operator [](int cp) {
     if (cp < 0 || cp > 0x10FFFF) return 0;
-    final s2 = _stage2[(_stage1[cp >> (_leafBits + _midBits)] << _midBits) |
-        ((cp >> _leafBits) & _midMask)];
+    final s2 =
+        _stage2[(_stage1[cp >> (_leafBits + _midBits)] << _midBits) |
+            ((cp >> _leafBits) & _midMask)];
     final i = (s2 << _leafBits) | (cp & _leafMask);
     return _width == 1 ? _leaf8![i] : _leaf16![i];
   }
@@ -65,10 +66,28 @@ final class CodePointTrie {
 
 /// Decodes a list packed by `_emitIntList` in the generator (3-byte LE values).
 Int32List decodePackedInts(String encoded) {
+  // Format (see tool/gen_unicode.dart): unsigned LEB128 varints. The first
+  // is the stride s; each following value is stored as the zigzag-encoded
+  // difference from the value s positions earlier (0 before the start).
   final b = base64.decode(encoded);
-  final out = Int32List(b.length ~/ 3);
-  for (var i = 0; i < out.length; i++) {
-    out[i] = b[i * 3] | (b[i * 3 + 1] << 8) | (b[i * 3 + 2] << 16);
+  var pos = 0;
+  int next() {
+    var v = 0, shift = 0;
+    while (true) {
+      final byte = b[pos++];
+      v |= (byte & 0x7F) << shift;
+      if (byte < 0x80) return v;
+      shift += 7;
+    }
   }
-  return out;
+
+  final stride = next();
+  final values = <int>[];
+  while (pos < b.length) {
+    final z = next();
+    final delta = (z >> 1) ^ -(z & 1);
+    final i = values.length;
+    values.add((i >= stride ? values[i - stride] : 0) + delta);
+  }
+  return Int32List.fromList(values);
 }
