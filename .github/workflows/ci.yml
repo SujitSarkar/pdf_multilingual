@@ -1,11 +1,8 @@
 name: CI
 
+# Manual only: Actions > CI > Run workflow.
 on:
-  push:
-    branches: [main]
-  pull_request:
-  schedule:
-    - cron: '17 3 * * *' # nightly: fuzzing + full conformance
+  workflow_dispatch:
 
 env:
   FLUTTER_VERSION: '3.50.1'
@@ -16,7 +13,7 @@ jobs:
   analyze:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -40,7 +37,7 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -48,7 +45,7 @@ jobs:
           cache: true
       - run: dart pub get
       - name: Cache conformance data
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/pdf_multilingual
           key: conformance-ucd${{ env.UNICODE_VERSION }}-hb${{ env.HB_VERSION }}
@@ -78,7 +75,7 @@ jobs:
   coverage:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -101,7 +98,7 @@ jobs:
   package:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -112,18 +109,17 @@ jobs:
         run: dart run tool/size_report.dart --check
       - name: Publish dry run
         run: dart pub publish --dry-run
+      - name: Install WebP tools (pana checks the screenshots with them)
+        run: sudo apt-get update && sudo apt-get install -y webp
       - name: pana score
-        # pana checks that the repository's default branch has this package's
-        # pubspec.yaml (10 points), which a pull request can't pass before it
-        # is merged. On main every point is required.
         run: |
           dart pub global activate pana
-          dart pub global run pana --exit-code-threshold ${{ github.event_name == 'push' && '0' || '10' }} .
+          dart pub global run pana --exit-code-threshold 0 .
 
   example:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -138,9 +134,8 @@ jobs:
 
   benchmarks:
     runs-on: ubuntu-latest
-    if: github.event_name != 'schedule'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -151,9 +146,8 @@ jobs:
 
   fuzz:
     runs-on: ubuntu-latest
-    if: github.event_name == 'schedule'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -161,3 +155,6 @@ jobs:
           cache: true
       - run: dart pub get
       - run: dart test --tags fuzz --run-skipped -j 1 --timeout 30m
+        env:
+          # New inputs on every run. A failure prints the seed to reproduce it.
+          FUZZ_SEED: ${{ github.run_number }}

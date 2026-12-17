@@ -7,9 +7,9 @@ tags:
   # Unicode / HarfBuzz conformance suites (need ~/.cache/pdf_multilingual data).
   conformance:
     timeout: 10x
-  # Mutation fuzzing; skipped unless --run-skipped (nightly CI).
+  # Mutation fuzzing; skipped unless --run-skipped (CI).
   fuzz:
-    skip: 'Fuzzing runs nightly: dart test --tags fuzz --run-skipped'
+    skip: 'Fuzzing runs in CI: dart test --tags fuzz --run-skipped'
     timeout: 30x
   # Tests that also run in the browser (dart test -p chrome test/web).
   web:

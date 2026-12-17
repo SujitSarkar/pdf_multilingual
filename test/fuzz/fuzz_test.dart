@@ -1,7 +1,7 @@
 // Copyright 2026 Sujit Sarkar. Licensed under the Apache License, Version 2.0.
 
 // Randomized robustness tests. A short run is part of the normal suite; the
-// long run is tagged `fuzz` (nightly in CI):
+// long run is tagged `fuzz` (in CI):
 //
 //   dart test test/fuzz -t fuzz --run-skipped
 //
